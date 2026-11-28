@@ -20,6 +20,39 @@ enum ChaseStopPolicy { ATTACK_RANGE, CONTACT }
 @export var chase_stop_policy: ChaseStopPolicy = ChaseStopPolicy.ATTACK_RANGE
 enum ChaseResult { IDLE, RUNNING, IN_RANGE, PULSE_COMPLETE, CANCELLED, TIMEOUT, BLOCKED, TARGET_LOST, VISION_LOST, CANNOT_ACT, UNAVAILABLE, CONTACT }
 signal chase_finished(command_id: int, result: ChaseResult)
+var battle_suspended: bool = false
+var manual_control: bool = false
+var active_seconds: float = 0.0
+
+func execution_allowed() -> bool:
+	return is_inside_tree() and not get_tree().paused and not battle_suspended and not manual_control
+
+func _physics_process(delta: float) -> void:
+	if execution_allowed():
+		active_seconds += delta
+	if is_instance_valid(character) and character.is_downed:
+		manual_control = false
+		manual_generation += 1
+		if chase_result != ChaseResult.RUNNING:
+			cancel()
+
+var manual_generation: int = 0
+
+func begin_manual_control() -> int:
+	manual_generation += 1
+	manual_control = true
+	if is_instance_valid(movement):
+		movement.stop()
+	return manual_generation
+
+func end_manual_control(token: int) -> bool:
+	if token != manual_generation or not manual_control:
+		return false
+	manual_control = false
+	if is_instance_valid(movement):
+		movement.stop()
+	return true
+
 var command_generation: int = 0
 var chase_result: ChaseResult = ChaseResult.IDLE
 var character: Character = null
@@ -106,6 +139,7 @@ func program_chase(target: Character) -> ChaseResult:
 	return await chase(target, true)
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	character = get_parent() as Character
 	if character == null:
 		push_warning("CharacterCombatHost requires a Character parent.")
@@ -152,7 +186,11 @@ func _face(target: Character) -> void:
 
 ## Explicit optional AST cancellation protocol.
 func cancel_ast_execution() -> void:
-	cancel()
+	if manual_control:
+		command_generation += 1
+		chase_result = ChaseResult.CANCELLED
+	else:
+		cancel()
 
 func cancel() -> void:
 	var previous_id: int = command_generation
@@ -165,9 +203,13 @@ func cancel() -> void:
 		chase_finished.emit(previous_id, chase_result)
 
 func _exit_tree() -> void:
+	manual_control = false
+	manual_generation += 1
 	cancel()
 
 func attack(target: Character) -> bool:
+	if not execution_allowed():
+		return false
 	attack_commands += 1
 	cancel()
 	if not _can_act() or not _valid_target(target) or not _visible(target) or not is_instance_valid(attack_range):
@@ -179,6 +221,8 @@ func attack(target: Character) -> bool:
 func _finish(token: int, result: ChaseResult) -> ChaseResult:
 	if token != command_generation:
 		return ChaseResult.CANCELLED
+	if result in [ChaseResult.CANNOT_ACT, ChaseResult.TARGET_LOST, ChaseResult.UNAVAILABLE] and manual_control:
+		end_manual_control(manual_generation)
 	if is_instance_valid(movement):
 		movement.stop()
 	chase_result = result
@@ -186,11 +230,15 @@ func _finish(token: int, result: ChaseResult) -> ChaseResult:
 	return result
 
 func chase(target: Character, strict_vision: bool = false) -> ChaseResult:
+	while is_inside_tree() and not execution_allowed():
+		await get_tree().physics_frame
+	if not is_inside_tree():
+		return ChaseResult.CANCELLED
 	chase_commands += 1
 	cancel()
 	var token: int = command_generation
 	chase_result = ChaseResult.RUNNING
-	var started: int = Time.get_ticks_msec()
+	var started: int = int(active_seconds * 1000.0)
 	var last_progress: int = started
 	var timeout_ms: int = int(maxf(0.05, chase_timeout_seconds) * 1000.0)
 	var blocked_ms: int = int(maxf(0.05, blocked_timeout_seconds) * 1000.0)
@@ -200,6 +248,11 @@ func chase(target: Character, strict_vision: bool = false) -> ChaseResult:
 	while token == command_generation:
 		if not _can_act():
 			return _finish(token, ChaseResult.CANNOT_ACT)
+		if not is_instance_valid(target) or not _valid_target(target):
+			return _finish(token, ChaseResult.TARGET_LOST)
+		if not execution_allowed():
+			await get_tree().physics_frame
+			continue
 		if not is_instance_valid(movement) or not movement.is_inside_tree() or not is_instance_valid(attack_range) or not attack_range.is_inside_tree():
 			return _finish(token, ChaseResult.UNAVAILABLE)
 		if not is_instance_valid(target) or not _valid_target(target):
@@ -213,7 +266,7 @@ func chase(target: Character, strict_vision: bool = false) -> ChaseResult:
 				return _finish(token, ChaseResult.CONTACT)
 		elif attack_range.is_in_range(target):
 			return _finish(token, ChaseResult.IN_RANGE)
-		var now: int = Time.get_ticks_msec()
+		var now: int = int(active_seconds * 1000.0)
 		if now - started >= timeout_ms:
 			return _finish(token, ChaseResult.TIMEOUT)
 		# physics_frame precedes movement processing. Only sample completed steps.

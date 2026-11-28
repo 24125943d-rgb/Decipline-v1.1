@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/battle_controller.gd" id="99_battle"]
+[ext_resource type="Script" path="res://scripts/battle_player_ui.gd" id="100_ui"]
+
 [ext_resource type="PackedScene" path="res://scenes/attribute_character.tscn" id="1_character"]
 [ext_resource type="Script" uid="uid://cqpesnfprr3yq" path="res://scripts/character_vision.gd" id="2_vision"]
 [ext_resource type="Script" uid="uid://ddcl64h7chton" path="res://scripts/vision_area_renderer.gd" id="3_vision_area"]
@@ -383,3 +386,11 @@ offset_bottom = 78.0
 focus_mode = 0
 text = "Restore View (R)"
 
+
+[node name="BattleController" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("99_battle")
+
+[node name="BattleUI" type="CanvasLayer" parent="BattleController"]
+layer = 20
+script = ExtResource("100_ui")

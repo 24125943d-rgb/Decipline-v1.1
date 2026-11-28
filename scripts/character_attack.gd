@@ -55,18 +55,22 @@ signal attacked(target: Character, landed: bool)
 	set(value):
 		sanity_damage = maxi(value, 0)
 
-## Cooldown uses monotonic real seconds, like Character invulnerability.
+## Cooldown uses active physics delta; pausing preserves the remaining duration.
 @export var cooldown_seconds: float = 0.5:
 	set(value):
 		cooldown_seconds = maxf(value, 0.0)
-var _ready_at_msec: int = 0
+var _cooldown_remaining: float = 0.0
+
+func _physics_process(delta: float) -> void:
+	if not get_tree().paused:
+		_cooldown_remaining = maxf(0.0, _cooldown_remaining - delta)
 var _character: Character = null
 
 func cooldown_remaining() -> float:
-	return maxf(0.0, float(_ready_at_msec - Time.get_ticks_msec()) / 1000.0)
+	return _cooldown_remaining
 
 func is_ready() -> bool:
-	return is_inside_tree() and _valid_character(_character) and not _character.is_downed and cooldown_remaining() <= 0.0
+	return is_inside_tree() and not get_tree().paused and _valid_character(_character) and not _character.is_downed and cooldown_remaining() <= 0.0
 
 func can_attack(target: Character) -> bool:
 	return is_ready() and is_instance_valid(target) and _character.is_enemy(target) and is_in_range(target) and (not target.is_downed or target.damageable_when_downed)
@@ -92,7 +96,7 @@ func attack(target: Character) -> bool:
 	if not can_attack(target):
 		return false
 	# Consume before take_hit/signals to prevent reentrant attacks, including rejected hits.
-	_ready_at_msec = Time.get_ticks_msec() + int(ceil(cooldown_seconds * 1000.0))
+	_cooldown_remaining = cooldown_seconds
 	# 受击方结算：伤害数值由本组件提供，规则（无敌帧 / 倒地）由对方决定
 	var landed: bool = (target as Character).take_hit(damage, sanity_damage, _character)
 	attacked.emit(target, landed)

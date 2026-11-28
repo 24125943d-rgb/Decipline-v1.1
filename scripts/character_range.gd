@@ -98,8 +98,9 @@ func describe() -> String:
 
 
 ## 复制一份（运行时想改参数又不影响共享的 .tres 时用）。
-func copy() -> CharacterRange:
-	return duplicate(true) as CharacterRange
+func copy() -> Resource:
+	# Avoid a self-script reference in the compiled return/cast metadata.
+	return duplicate(true)
 
 
 ## Exact horizontal disk intersection, not full 3D collision. Tangency counts.

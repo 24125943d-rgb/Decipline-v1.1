@@ -53,7 +53,7 @@ func _check_unprogrammed_enemies() -> Variant:
 
 func test_strict_assembly_and_actual_three_starts() -> Variant:
 	var bootstrap: Node = _spawn(false)
-	bootstrap.call("prepare_and_start")
+	_trial.get_node("BattleController").start()
 	for frame: int in 600:
 		if bootstrap.get("state") in ["started", "failed"]:
 			break
@@ -67,6 +67,9 @@ func test_strict_assembly_and_actual_three_starts() -> Variant:
 	var enemy_problem: Variant = _check_unprogrammed_enemies()
 	if enemy_problem != null:
 		return enemy_problem
+	# Startup deliberately holds all runners at the gate until the batch commits.
+	for frame: int in 5:
+		await get_tree().process_frame
 	var host_ids: Array[int] = []
 	var command_count: int = 0
 	for letter: String in ["A", "B", "C"]:
@@ -79,7 +82,7 @@ func test_strict_assembly_and_actual_three_starts() -> Variant:
 				count += 1
 		if count != 1 or actor.get_script() != load("res://scripts/attribute_character.gd"):
 			return "Duplicate Decipline or replaced character script: " + letter
-		if component.get_linked_block_lab() != _trial.get_node("BlockLab" if letter == "B" else "ContactBlockLab") or not component.validate_for_character().ok:
+		if component.get_linked_block_lab() != _trial.get_node("BlockLab" if letter == "B" else "ContactBlockLab") or not component.battle_locked or component.validate_for_character().get("status") != "locked":
 			return "Strict link/validation failed: " + letter
 		var contract: CharacterProgramContract = CharacterProgramContract.new()
 		var source: String = contract.generate_strict(component.get_linked_ast() as AST_Node, host)

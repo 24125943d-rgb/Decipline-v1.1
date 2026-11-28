@@ -28,6 +28,7 @@ var _held: Array[float] = []
 
 # ------------------------------------------------------------------ 生命周期
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_camera = get_node_or_null(camera_path) as Camera3D
 	if _camera == null:
 		push_warning("CameraUIButtons: camera not found (%s); the buttons will have no effect." % camera_path)

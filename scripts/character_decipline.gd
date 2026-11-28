@@ -13,6 +13,21 @@ var _runner: RefCounted = null
 var _host: Node = null
 var _lab: Node = null
 var _generation: int = 0
+var battle_locked: bool = false
+var prepared_snapshot: Dictionary = {}
+
+func prepare_snapshot() -> Dictionary:
+	if battle_locked:
+		return {"ok": false, "problems": PackedStringArray(["Battle program is locked."])}
+	prepared_snapshot = _prepare()
+	return prepared_snapshot
+
+func start_snapshot() -> bool:
+	if prepared_snapshot.is_empty() or not prepared_snapshot.get("ok", false) or is_running():
+		return false
+	var report: Dictionary = prepared_snapshot
+	prepared_snapshot = {}
+	return _start_report(report)
 
 func is_running() -> bool:
 	return state == "running"
@@ -58,6 +73,8 @@ func _prepare() -> Dictionary:
 	return {"ok": script != null, "status": "valid" if script != null else "invalid", "problems": problems, "script": script, "host": host}
 
 func validate_for_character() -> Dictionary:
+	if battle_locked:
+		return {"ok": false, "status": "locked", "problems": PackedStringArray(["Battle program is locked."])}
 	var report: Dictionary = _prepare()
 	report.erase("script")
 	report.erase("host")
@@ -65,9 +82,11 @@ func validate_for_character() -> Dictionary:
 
 ## Returns acceptance immediately, not the eventual command result. Double start is rejected.
 func start() -> bool:
-	if is_running():
+	if is_running() or battle_locked:
 		return false
-	var report: Dictionary = _prepare()
+	return _start_report(_prepare())
+
+func _start_report(report: Dictionary) -> bool:
 	last_problems = report.problems
 	if not report.ok:
 		_set_state("error")
@@ -118,7 +137,13 @@ func _host_exiting() -> void:
 	stop()
 
 func _exit_tree() -> void:
+	if is_instance_valid(_host):
+		var combat_host: CharacterCombatHost = _host as CharacterCombatHost
+		if combat_host != null:
+			combat_host.end_manual_control(combat_host.manual_generation)
 	stop()
+	battle_locked = false
+	prepared_snapshot = {}
 
 # Resolve the lab type only when a link is inspected; unlinked character prefabs
 # must not own the complete BlockSystem UI/compiler script dependency graph.
@@ -126,12 +151,16 @@ const BLOCK_LAB_SCRIPT_PATH: String = "res://scripts/block_lab.gd"
 ## 相对于此组件的 BlockLab 实例路径。空路径代表无关联，保持静默。
 @export var block_lab_path: NodePath = NodePath(""):
 	set(value):
+		if battle_locked:
+			return
 		if block_lab_path != value:
 			stop()
 		block_lab_path = value
 
 ## 链接已有路径；失败时保留旧链接。
 func link(path: NodePath) -> bool:
+	if battle_locked:
+		return false
 	if path.is_empty():
 		return false
 	var lab: Node = get_node_or_null(path)
@@ -143,6 +172,8 @@ func link(path: NodePath) -> bool:
 	return true
 
 func unlink() -> void:
+	if battle_locked:
+		return
 	stop()
 	block_lab_path = NodePath("")
 
@@ -162,6 +193,8 @@ func get_linked_ast() -> RefCounted:
 ## 仅验证转译和 GDScript 编译；不保证运行时目标的方法/属性存在。
 ## 无链接时返回 skipped，无日志。报告不持有脚本或执行器。
 func validate() -> Dictionary:
+	if battle_locked:
+		return {"ok": false, "status": "locked", "problems": PackedStringArray(["Battle program is locked."])}
 	if get_linked_block_lab() == null:
 		return {"ok": false, "status": "skipped", "problems": PackedStringArray()}
 	var ast: RefCounted = get_linked_ast()

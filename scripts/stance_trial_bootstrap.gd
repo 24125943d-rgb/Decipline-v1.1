@@ -1,7 +1,7 @@
 extends Node
 ## Scene-local orchestration. Never replaces a Character script or auto-restarts a runner.
 const PROGRAM_CHARACTERS = ["A", "B", "C"]
-@export var autostart: bool = true
+@export var autostart: bool = false
 @export var preparation_timeout_seconds: float = 5.0
 var state: String = "idle"
 var diagnostics: PackedStringArray = []
@@ -61,18 +61,30 @@ func _process(delta: float) -> void:
 		return
 	set_process(false)
 	for component: CharacterDecipline in _components:
-		var report: Dictionary = component.validate_for_character()
+		var report: Dictionary = component.prepare_snapshot()
 		if not report.ok:
 			_fail("%s: strict validation failed: %s" % [component.get_parent().name, report.problems])
 			return
 	for component: CharacterDecipline in _components:
+		if not is_instance_valid(component) or component.is_running() or not component.prepared_snapshot.get("ok", false):
+			_fail("Start preflight failed.")
+			return
+	for component: CharacterDecipline in _components:
+		component.battle_locked = true
+		component.prepared_snapshot.host.battle_suspended = true
+	for component: CharacterDecipline in _components:
 		var host: CharacterCombatHost = component.get_parent().get_node("CombatHost") as CharacterCombatHost
 		host.chase_stop_policy = CharacterCombatHost.ChaseStopPolicy.ATTACK_RANGE if component.get_parent().name == "CharacterB" else CharacterCombatHost.ChaseStopPolicy.CONTACT
-		if not component.start():
+		if not component.start_snapshot():
 			_fail("%s: start rejected: %s" % [component.get_parent().name, component.last_problems])
 			return
 		started_characters.append(str(component.get_parent().name))
 		print("Stance trial: %s started (%s)." % [component.get_parent().name, component.state])
+	if state != "preparing":
+		_fail("Start interrupted.")
+		return
+	for component: CharacterDecipline in _components:
+		component.get_parent().get_node("CombatHost").battle_suspended = false
 	state = "started"
 	print("Stance trial: only A/B/C independent runners started. No visible enemy means WHILE exits; no automatic restart.")
 
@@ -81,5 +93,13 @@ func _fail(message: String) -> void:
 	diagnostics.append(message)
 	set_process(false)
 	for component: CharacterDecipline in _components:
+		if not is_instance_valid(component):
+			continue
 		component.stop()
+		component.battle_locked = false
+		component.prepared_snapshot = {}
+		var host: Node = component.get_parent().get_node_or_null("CombatHost")
+		if host != null:
+			host.battle_suspended = false
+	started_characters.clear()
 	push_warning("Stance trial: " + message)

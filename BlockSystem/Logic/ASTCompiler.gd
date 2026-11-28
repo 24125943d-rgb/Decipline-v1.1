@@ -144,6 +144,7 @@ func generate_gdscript(ast_root: AST_Node) -> String:
 
 	_line("", 0)
 	_line("func execute() -> void:", 0)
+	_line("var _execution_owner: RefCounted = self", 1)
 	if ast_root == null:
 		_line("pass", 1)
 	else:
@@ -318,7 +319,9 @@ func _emit_loop(
 		_line("break", depth + 2)
 	_emit_block(body, _body_entries(body, block_id), depth + 1)
 	# 防死循环：每轮让出一帧，主线程与 UI 才有机会刷新
+	_emit_execution_gate(depth + 1)
 	_line("await target.get_tree().process_frame", depth + 1)
+	_emit_execution_gate(depth + 1)
 	_line("%s += 1" % loop_name, depth + 1)
 	_line("if max_iterations > 0 and %s >= max_iterations:" % loop_name, depth + 1)
 	_line("break", depth + 2)
@@ -442,6 +445,7 @@ func _gd_literal(value: Variant) -> String:
 
 
 func _emit_probe(block_id: String, depth: int) -> void:
+	_emit_execution_gate(depth)
 	if trace_mode == TraceMode.AWAIT:
 		_line("await _probe(%s)" % var_to_str(block_id), depth)
 	else:
@@ -566,3 +570,9 @@ class ExecutionHighlighter:
 		if theme == null:
 			return false
 		return theme.has_stylebox(&"panel", executing_variation)
+
+func _emit_execution_gate(depth: int) -> void:
+	_line("while not stop_requested and is_instance_valid(target) and target.is_inside_tree() and target.has_method(&\"execution_allowed\") and not target.call(&\"execution_allowed\"):", depth)
+	_line("await target.get_tree().process_frame", depth + 1)
+	_line("if stop_requested or not is_instance_valid(target) or not target.is_inside_tree():", depth)
+	_line("return", depth + 1)

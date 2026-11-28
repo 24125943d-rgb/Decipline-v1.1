@@ -67,6 +67,10 @@ func walk(distance: float, direction: Vector3 = Vector3.ZERO) -> float:
 	while remaining > 0.0 and is_instance_valid(_character):
 		var step_from: Vector3 = _character.global_position
 		await get_tree().physics_frame
+		while is_inside_tree() and get_tree().paused:
+			await get_tree().physics_frame
+		if not is_inside_tree() or not is_instance_valid(_character):
+			return 0.0
 		var moved: float = step_from.distance_to(_character.global_position)
 		if moved <= 0.0001:
 			break  # 被挡住了，别在这儿空转

@@ -85,6 +85,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _dragging and not (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
+		_set_dragging(false)
 	# 屏幕按钮（[method set_turn_input]）优先；没有被按住时回落到键盘 Q / E
 	var turn: float = _external_turn
 	if is_zero_approx(turn):
@@ -104,6 +106,10 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var battle_ui: Node = get_parent().get_node_or_null("BattleController/BattleUI")
+	if battle_ui != null and (not battle_ui.mode.is_empty() or (is_instance_valid(battle_ui.closeup) and battle_ui.closeup.active)):
+		_set_dragging(false)
+		return
 	if event is InputEventMouseMotion:
 		if _dragging:
 			drag_pan_by((event as InputEventMouseMotion).relative)

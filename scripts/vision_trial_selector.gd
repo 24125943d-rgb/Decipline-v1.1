@@ -27,8 +27,7 @@ extends VisionTrial
 ## 是否显示左上角的视野读数。
 @export var show_hud: bool = true
 @export_range(0.02, 2.0, 0.01) var hud_refresh_interval: float = 0.15
-
-## 当前正在查看其视野的角色。
+signal selection_changed(character: Character)
 var selected: Character = null
 
 var _camera: Camera3D = null
@@ -39,6 +38,11 @@ var _candidates: Array[Character] = []
 
 # ------------------------------------------------------------------ 生命周期
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Children must remain pausable although the selector itself accepts input.
+	for child: Node in get_children():
+		if child.process_mode == Node.PROCESS_MODE_INHERIT:
+			child.process_mode = Node.PROCESS_MODE_PAUSABLE
 	super()  # 先让 VisionTrial 收好角色 / 障碍物列表和相机初始机位
 	_camera = get_node_or_null(camera_path) as Camera3D
 	if _camera == null:
@@ -66,10 +70,11 @@ func _physics_process(delta: float) -> void:
 	_elapsed = 0.0
 	_update_hud()
 
-# ------------------------------------------------------------------ 公开 API
-## 用屏幕坐标选取角色（鼠标位置，或者自己造一个 Vector2 都行）。
-## 命中角色返回它；打到别的东西 / 空处返回 null。
 func select_at_screen(screen_position: Vector2) -> Character:
+	var ui: Node = get_node_or_null("BattleController/BattleUI")
+	if ui != null and not ui.mode.is_empty():
+		return null
+	_camera = get_viewport().get_camera_3d()
 	if _camera == null:
 		return null
 	var space: PhysicsDirectSpaceState3D = _camera.get_world_3d().direct_space_state
@@ -88,13 +93,14 @@ func select_at_screen(screen_position: Vector2) -> Character:
 	select_character(character)
 	return character
 
-
-## 把"当前视野"切换到某个角色。
 func select_character(character: Character) -> void:
-	if character == null:
+	if character == null or selected == character:
 		return
 	selected = character
+	selection_changed.emit(character)
 	for candidate: Character in _candidates:
+		if not is_instance_valid(candidate):
+			continue
 		var area: Node = candidate.get_node_or_null(^"VisionArea")
 		if area != null:
 			area.set("enabled", candidate == character)
@@ -108,15 +114,12 @@ func select_character(character: Character) -> void:
 ## 从射线命中的对象反查角色：可能是角色本体，也可能是它的受击判定。
 func character_of(collider: Variant) -> Character:
 	var node: Node = collider as Node
-	if node == null:
-		return null
-	var direct: Character = node as Character
-	if direct != null:
-		return direct
-	return node.get_parent() as Character
+	while node != null:
+		if node is Character:
+			return node as Character
+		node = node.get_parent()
+	return null
 
-
-## 某个角色此刻看得见谁（名字列表）。
 func visible_names(character: Character) -> PackedStringArray:
 	var names: PackedStringArray = PackedStringArray()
 	if character == null:
@@ -125,7 +128,8 @@ func visible_names(character: Character) -> PackedStringArray:
 	if vision == null:
 		return names
 	for target: Character in vision.visible_characters:
-		names.append(String(target.name))
+		if is_instance_valid(target):
+			names.append(String(target.name))
 	return names
 
 # ------------------------------------------------------------------ 内部
@@ -160,8 +164,6 @@ func _build_hud() -> void:
 	_label.position = Vector2(18, 14)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE  # 别把点击吃掉
 	_label.add_theme_font_size_override("font_size", 18)
-	_label.add_theme_color_override("font_color", Color(0.92, 1.0, 0.92))
-	_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_label.add_theme_constant_override("outline_size", 6)
 	layer.add_child(_label)
 	_update_hud()
@@ -170,7 +172,7 @@ func _build_hud() -> void:
 func _update_hud() -> void:
 	if _label == null:
 		return
-	if selected == null:
+	if not is_instance_valid(selected):
 		_label.text = "Left-click a character to view what it can see."
 		return
 	var attack: CharacterAttack = selected.get_node_or_null(^"Attack") as CharacterAttack
