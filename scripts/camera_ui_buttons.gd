@@ -12,7 +12,7 @@ extends CanvasLayer
 ##
 ## [br]按钮只是往 [Camera3D] 塞旋转意图（[method set_turn_input]），自身不碰任何相机数值。
 
-@export_group("接线 / Wiring")
+@export_group("Wiring")
 ## 要控制的摄影机。
 @export var camera_path: NodePath = ^"../Camera3D"
 @export var rotate_left_path: NodePath = ^"RotateLeft"

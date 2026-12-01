@@ -1,5 +1,6 @@
 class_name ExpressionUI
 extends PanelContainer
+const UIType: GDScript = preload("res://BlockSystem/Logic/BlockUIType.gd")
 
 @export var palette: BlockPalette
 @export var category: StringName = BlockPalette.CATEGORY_LOGIC
@@ -65,7 +66,7 @@ func _set_interaction_state(state: BlockDragDrop.State) -> void:
 
 static func _slot_has_block(slot: Node) -> bool:
 	for child: Node in slot.get_children():
-		if BlockSyncEngine.as_block(child) != null:
+		if UIType.as_block(child) != null:
 			return true
 	return false
 
@@ -97,35 +98,34 @@ func _get_drag_data(_position: Vector2) -> Variant:
 	_drag_source_active = true
 	return BlockDragDrop.make_payload(_model, self)
 
-func _can_drop_data(position: Vector2, data: Variant) -> bool:
+func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
 	_set_interaction_state(BlockDragDrop.State.NORMAL)
 	if not BlockDragDrop.is_block_payload(data):
 		return false
 	var source: Control = BlockDragDrop.payload_source(data)
 	if not BlockDragDrop.can_drop_into(source, self):
 		return false
-	var zone: BlockDragDrop.Zone = BlockDragDrop.classify_zone(position.x, size.x)
+	var zone: BlockDragDrop.Zone = BlockDragDrop.classify_zone(at_position.x, size.x)
 	if zone == BlockDragDrop.Zone.WRAP:
-		var wrapping: ExpressionUI = source as ExpressionUI
-		if wrapping == null or wrapping.first_empty_slot() == null:
+		if not UIType.matches(source, UIType.EXPRESSION) or source.call("first_empty_slot") == null:
 			return false
-		if get_parent() is SlotUI and not (get_parent() as SlotUI).rejection_reason(wrapping.get_model()).is_empty():
+		if UIType.matches(get_parent(), UIType.SLOT) and not str(get_parent().call("rejection_reason", source.call("get_model"))).is_empty():
 			return false
 		_set_interaction_state(BlockDragDrop.State.WRAPPED)
 		return true
-	if not (get_parent() is Container) or get_parent() is SlotUI or BlockDragDrop._owning_block(self) != null:
+	if not (get_parent() is Container) or UIType.matches(get_parent(), UIType.SLOT) or BlockDragDrop._owning_block(self) != null:
 		return false
 	_set_interaction_state(BlockDragDrop.State.HOVERED)
 	return true
 
-func _drop_data(position: Vector2, data: Variant) -> void:
-	var accepted: bool = _can_drop_data(position, data)
+func _drop_data(at_position: Vector2, data: Variant) -> void:
+	var accepted: bool = _can_drop_data(at_position, data)
 	_set_interaction_state(BlockDragDrop.State.NORMAL)
 	if not accepted:
 		return
 	var source: Control = BlockDragDrop.payload_source(data)
 	BlockDragDrop.commit_drag(source)
-	var zone: BlockDragDrop.Zone = BlockDragDrop.classify_zone(position.x, size.x)
+	var zone: BlockDragDrop.Zone = BlockDragDrop.classify_zone(at_position.x, size.x)
 	if zone == BlockDragDrop.Zone.WRAP:
 		_apply_wrap(source, data)
 	else:
@@ -144,8 +144,7 @@ func _apply_sibling_insert(source: Control, after: bool, data: Dictionary) -> vo
 	reorder_requested.emit(BlockDragDrop.Action.INSERT_AFTER if after else BlockDragDrop.Action.INSERT_BEFORE, index, data)
 
 func _apply_wrap(source: Control, data: Dictionary) -> void:
-	var wrapping: ExpressionUI = source as ExpressionUI
-	var slot: Container = wrapping.first_empty_slot()
+	var slot: Container = source.call("first_empty_slot") as Container
 	SlotUI.clear_from(slot)
 	var destination: Node = get_parent()
 	var old_parent: Node = source.get_parent()

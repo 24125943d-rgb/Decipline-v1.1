@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bj8k8pmp41cw4"]
 
 [ext_resource type="Script" uid="uid://bh5yp1iddrujp" path="res://scripts/block_lab.gd" id="1_lab"]
+[ext_resource type="Theme" uid="uid://0f0g5r2hq84n" path="res://ui_theme/SciFiStyle.tres" id="2_hy74n"]
 
 [node name="BlockLab" type="Control" unique_id=1997924619]
 layout_mode = 3
@@ -39,16 +40,17 @@ theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="Layout/Column" unique_id=343068432]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 60
 text = "Combat AI - code blocks (AST -> UI)"
 
 [node name="Status" type="Label" parent="Layout/Column" unique_id=274831235]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.84, 1, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 40
 text = "building..."
 
 [node name="Scroll" type="ScrollContainer" parent="Layout/Column" unique_id=1105638572]
+custom_minimum_size = Vector2(0, 400)
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
@@ -57,3 +59,25 @@ horizontal_scroll_mode = 0
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
+
+[node name="Toolbar" type="HBoxContainer" parent="Layout/Column" unique_id=50555553]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 60
+
+[node name="SaveButton" type="Button" parent="Layout/Column/Toolbar" unique_id=1474706712]
+custom_minimum_size = Vector2(140, 60)
+layout_mode = 2
+theme = ExtResource("2_hy74n")
+theme_override_font_sizes/font_size = 35
+text = "Save"
+
+[node name="HomeButton" type="Button" parent="Layout/Column/Toolbar" unique_id=1462422496]
+custom_minimum_size = Vector2(140, 60)
+layout_mode = 2
+theme = ExtResource("2_hy74n")
+theme_override_font_sizes/font_size = 35
+text = "Home"
+
+[connection signal="pressed" from="Layout/Column/Toolbar/SaveButton" to="." method="_on_save_button_pressed"]
+[connection signal="pressed" from="Layout/Column/Toolbar/HomeButton" to="." method="go_to_home"]

@@ -8,7 +8,7 @@ func press(key: int, echo: bool = false) -> void:
 	get_viewport().push_input(event)
 
 func test_events_follow_restore_and_freed_target() -> Variant:
-	var scene: Node = load("res://scenes/stance_trial.tscn").instantiate()
+	var scene: Node = load("res://scenes/stance_trial_controller.tscn").instantiate()
 	add_child(scene)
 	await get_tree().process_frame
 	var controller: Node = scene.get_node("BattleController")

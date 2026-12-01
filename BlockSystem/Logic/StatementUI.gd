@@ -106,7 +106,7 @@ func _refresh_else() -> void:
 func bind_model(model: AST_Node) -> void:
 	var statement: AST_Statement = model as AST_Statement
 	if statement == null:
-		push_error("StatementUI (%s): bind_model 收到非 statement 节点。" % name)
+		push_error("StatementUI (%s): bind_model received a non-statement node." % name)
 		return
 	bind_statement(statement)
 
@@ -166,7 +166,7 @@ func repair_slot(container: Node) -> void:
 ## 语句体挂载 API：由积木工厂把已构造好的子积木加进来。
 func add_body_block(block: Control) -> void:
 	if body_container == null:
-		push_error("StatementUI (%s): body_container 未挂载，无法添加子积木。" % name)
+		push_error("StatementUI (%s): body_container not mounted; cannot add child block." % name)
 		return
 	body_container.add_child(block)
 
@@ -174,7 +174,7 @@ func add_body_block(block: Control) -> void:
 ## 清空语句体（只删子节点，不动插槽本身）。
 func clear_body() -> void:
 	if body_container == null:
-		push_error("StatementUI (%s): body_container 未挂载，无法清空语句体。" % name)
+		push_error("StatementUI (%s): body_container not mounted; cannot clear body." % name)
 		return
 	for child: Node in body_container.get_children():
 		body_container.remove_child(child)
@@ -195,11 +195,11 @@ func get_model() -> AST_Statement:
 
 func _validate_mount_points() -> void:
 	if condition_slot == null:
-		push_error("StatementUI (%s): 必需插槽 condition_slot 未挂载。" % name)
+		push_error("StatementUI (%s): required slot condition_slot is not mounted." % name)
 	if body_container == null:
-		push_error("StatementUI (%s): 必需插槽 body_container 未挂载。" % name)
+		push_error("StatementUI (%s): required slot body_container is not mounted." % name)
 	if palette == null:
-		push_warning("StatementUI (%s): 未挂载 palette，子积木需各自持有调色板。" % name)
+		push_warning("StatementUI (%s): palette not mounted; child blocks must hold their own palette." % name)
 
 
 # ------------------------------------------------------------------ 交互状态

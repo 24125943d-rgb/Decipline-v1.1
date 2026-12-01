@@ -1,7 +1,7 @@
 extends Node
 
 func test_explicit_start_ui_and_queue_append() -> Variant:
-	var scene: Node = load("res://scenes/stance_trial.tscn").instantiate()
+	var scene: Node = load("res://scenes/stance_trial_controller.tscn").instantiate()
 	add_child(scene)
 	await get_tree().physics_frame
 	var c: Node = scene.get_node("BattleController")

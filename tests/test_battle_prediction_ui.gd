@@ -51,7 +51,7 @@ func test_arrow_geometry() -> Variant:
 	return null
 
 func test_queue_candidate_geometry_is_read_only() -> Variant:
-	var scene: Node = load("res://scenes/stance_trial.tscn").instantiate()
+	var scene: Node = load("res://scenes/stance_trial_controller.tscn").instantiate()
 	add_child(scene)
 	await get_tree().physics_frame
 	var c: Node = scene.get_node("BattleController")

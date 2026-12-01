@@ -12,7 +12,7 @@ func frames(count: int) -> void:
 		await get_tree().physics_frame
 
 func setup() -> bool:
-	scene = load("res://scenes/stance_trial.tscn").instantiate()
+	scene = load("res://scenes/stance_trial_controller.tscn").instantiate()
 	add_child(scene)
 	c = scene.get_node("BattleController")
 	actor = scene.get_node("CharacterA")

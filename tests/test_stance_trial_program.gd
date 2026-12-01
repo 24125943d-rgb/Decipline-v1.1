@@ -11,7 +11,7 @@ func after_each() -> void:
 	_runner_ids.clear()
 
 func _spawn(automatic: bool) -> Node:
-	_scene = load("res://scenes/stance_trial.tscn") as PackedScene
+	_scene = load("res://scenes/stance_trial_controller.tscn") as PackedScene
 	_trial = _scene.instantiate()
 	var bootstrap: Node = _trial.get_node("AIBootstrap")
 	bootstrap.set("autostart", automatic)

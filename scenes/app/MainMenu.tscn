@@ -1,0 +1,102 @@
+[gd_scene format=3 uid="uid://j7uyulsjyqvn"]
+
+[ext_resource type="Theme" uid="uid://0f0g5r2hq84n" path="res://ui_theme/SciFiStyle.tres" id="1_m2dxl"]
+[ext_resource type="Script" uid="uid://cumowxomio6od" path="res://scenes/app/main_menu.gd" id="2_mqovc"]
+[ext_resource type="Shader" uid="uid://dpmj232bgssa3" path="res://scenes/app/MainMenu.gdshader" id="2_qgvfy"]
+[ext_resource type="Shader" uid="uid://cwuwej18bie7l" path="res://scenes/app/dna_lines.gdshader" id="3_tn2do"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tn2do"]
+shader = ExtResource("2_qgvfy")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lvcio"]
+shader = ExtResource("3_tn2do")
+
+[node name="MainMenu" type="Control" unique_id=1931540965]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_m2dxl")
+script = ExtResource("2_mqovc")
+
+[node name="Background_ColorRect" type="ColorRect" parent="." unique_id=1731686209]
+material = SubResource("ShaderMaterial_tn2do")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.039215688, 0.043137256, 0.09803922, 1)
+
+[node name="DNALines" type="ColorRect" parent="." unique_id=1210054468]
+material = SubResource("ShaderMaterial_lvcio")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=624849247]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer" unique_id=960945626]
+layout_mode = 2
+theme_override_constants/margin_top = 100
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/MarginContainer" unique_id=613063347]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TitleGroup" type="VBoxContainer" parent="CenterContainer/MarginContainer/VBoxContainer" unique_id=1707569490]
+layout_mode = 2
+theme_override_constants/separation = -10
+
+[node name="Label_Gamename" type="Label" parent="CenterContainer/MarginContainer/VBoxContainer/TitleGroup" unique_id=1305996076]
+layout_mode = 2
+theme = ExtResource("1_m2dxl")
+theme_type_variation = &"Title"
+text = "DECIPLINE"
+horizontal_alignment = 1
+
+[node name="Label_sentence" type="Label" parent="CenterContainer/MarginContainer/VBoxContainer/TitleGroup" unique_id=490528336]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.09803922, 0.89411765, 0.90588236, 1)
+theme_override_colors/font_shadow_color = Color(0.83760536, 0.74721825, 0.8924972, 0.85882354)
+theme_override_font_sizes/font_size = 20
+text = "We survive together"
+horizontal_alignment = 1
+vertical_alignment = 1
+uppercase = true
+
+[node name="ButtonGroup" type="VBoxContainer" parent="CenterContainer/MarginContainer/VBoxContainer" unique_id=252736780]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="StartButton" type="Button" parent="CenterContainer/MarginContainer/VBoxContainer/ButtonGroup" unique_id=919033239]
+layout_mode = 2
+text = "▶ START"
+
+[node name="CodexButton" type="Button" parent="CenterContainer/MarginContainer/VBoxContainer/ButtonGroup" unique_id=470370516]
+layout_mode = 2
+text = "◈ CODE"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/MarginContainer/VBoxContainer/ButtonGroup" unique_id=292920302]
+layout_mode = 2
+text = "⏻ QUIT"
+
+[node name="MainSpacer" type="Control" parent="CenterContainer/MarginContainer/VBoxContainer" unique_id=909993291]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+
+[connection signal="pressed" from="CenterContainer/MarginContainer/VBoxContainer/ButtonGroup/StartButton" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MarginContainer/VBoxContainer/ButtonGroup/CodexButton" to="." method="_on_codex_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MarginContainer/VBoxContainer/ButtonGroup/QuitButton" to="." method="_on_quit_button_pressed"]

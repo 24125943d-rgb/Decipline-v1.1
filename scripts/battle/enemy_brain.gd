@@ -81,7 +81,10 @@ func _physics_process(_delta: float) -> void:
 
 
 func _chase(target: Character, token: int) -> void:
+	var host_ref: WeakRef = weakref(_host)
 	_chasing = true
-	await _host.program_chase(target)
-	if token == _generation:
+	var host_obj: CharacterCombatHost = host_ref.get_ref() as CharacterCombatHost
+	if host_obj != null:
+		await host_obj.program_chase(target)
+	if is_instance_valid(self) and token == _generation:
 		_chasing = false

@@ -85,7 +85,7 @@ var _local_range: CharacterRange = null
 func _ready() -> void:
 	_character = _resolve_character()
 	if _character == null:
-		push_warning("CharacterAttack: 没挂在 Character 下，攻击不会生效。")
+		push_warning("CharacterAttack: not attached under a Character; attacks will not take effect.")
 
 # ------------------------------------------------------------------ 攻击
 

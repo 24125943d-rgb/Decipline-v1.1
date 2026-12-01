@@ -263,7 +263,7 @@ func test_load_example_data() -> Variant:
 	_check_eq(loaded, 5, "默认目录里的 5 个示例元素都装进来了")
 	_check_eq(TemporaryModifierTable.size(), 5, "表里 5 个元素")
 
-	var weakness: TemporaryModifier = TemporaryModifierTable.find("虚弱")
+	var weakness: TemporaryModifier = TemporaryModifierTable.find("Weakness")
 	_check(weakness != null, "按候选键读到虚弱")
 	if weakness != null:
 		_check_eq(weakness.primary_key, 1, "虚弱主键")
@@ -277,23 +277,23 @@ func test_load_example_data() -> Variant:
 	var shackles: TemporaryModifier = TemporaryModifierTable.find_by_key(2)
 	_check(shackles != null, "按主键读到镣铐")
 	if shackles != null:
-		_check_eq(shackles.name, "镣铐", "镣铐的候选键")
+		_check_eq(shackles.name, "Shackles", "镣铐的候选键")
 		_check(not shackles.fixed_value, "镣铐是非固定值修正")
 
-	var battle_focus: TemporaryModifier = TemporaryModifierTable.find("战意")
+	var battle_focus: TemporaryModifier = TemporaryModifierTable.find("Battle Focus")
 	_check(battle_focus != null, "读到战意")
 	if battle_focus != null:
 		_check_eq(battle_focus.kind, AttributeModifier.Kind.IN_RUN_PERMANENT, "战意是局内永久")
 		_check(not battle_focus.has_expiry_rule(), "局内永久没有消除规则")
 
-	var inspired: TemporaryModifier = TemporaryModifierTable.find("鼓舞")
+	var inspired: TemporaryModifier = TemporaryModifierTable.find("Inspired")
 	_check(inspired != null, "读到鼓舞")
 	if inspired != null:
 		_check_eq(inspired.kind, AttributeModifier.Kind.OUT_RUN_TEMPORARY, "鼓舞是局外临时")
 		_check_eq(inspired.expiry.get(&"steps"), 3, "鼓舞的步数写在判定脚本里")
 		_check(inspired.has_expiry_rule(), "挂了判定脚本")
 
-	var blessing: TemporaryModifier = TemporaryModifierTable.find("祝福")
+	var blessing: TemporaryModifier = TemporaryModifierTable.find("Blessing")
 	_check(blessing != null, "读到祝福")
 	if blessing != null:
 		_check(blessing.expiry.get_script() == DownedExpiry, "祝福的判定脚本是“倒地即消”")
@@ -306,7 +306,7 @@ func test_example_data_end_to_end() -> Variant:
 	character.begin_run(&"demo")
 
 	# 虚弱：固定 -3 力量，3 回合后消失
-	TemporaryModifierTable.instantiate_for(character, "虚弱")
+	TemporaryModifierTable.instantiate_for(character, "Weakness")
 	_check_eq(character.get_attribute(AttributeCharacter.ATTR_STR), 7, "虚弱扣 3 点力量")
 	character.advance_steps(9)
 	_check_eq(character.get_attribute(AttributeCharacter.ATTR_STR), 7, "推回合 / 步数不影响按秒计时的虚弱")
@@ -314,11 +314,11 @@ func test_example_data_end_to_end() -> Variant:
 	_check_eq(character.get_attribute(AttributeCharacter.ATTR_STR), 10, "8 秒后虚弱消失")
 
 	# 镣铐：施加时才收集参数
-	TemporaryModifierTable.instantiate_for(character, "镣铐", {AttributeCharacter.ATTR_STR: -6})
+	TemporaryModifierTable.instantiate_for(character, "Shackles", {AttributeCharacter.ATTR_STR: -6})
 	_check_eq(character.get_attribute(AttributeCharacter.ATTR_STR), 4, "镣铐按参数扣 6 点")
 
 	# 战意：局内永久，一直生效到局结束
-	TemporaryModifierTable.instantiate_for(character, "战意")
+	TemporaryModifierTable.instantiate_for(character, "Battle Focus")
 	_check_eq(character.get_attribute(AttributeCharacter.ATTR_STR), 6, "战意 +2 力量")
 	_check_eq(character.get_attribute(AttributeCharacter.ATTR_CON), 11, "战意 +1 体质")
 
@@ -327,7 +327,7 @@ func test_example_data_end_to_end() -> Variant:
 	_check_eq(character.get_attribute(AttributeCharacter.ATTR_CON), 10, "体质也回到本体")
 
 	# 鼓舞：局外临时，局结束不停，倒地才由判定脚本消除
-	TemporaryModifierTable.instantiate_for(character, "鼓舞")
+	TemporaryModifierTable.instantiate_for(character, "Inspired")
 	_check_eq(character.get_attribute(AttributeCharacter.ATTR_WIS), 12, "鼓舞 +2 感知")
 	_check_eq(character.get_attribute(AttributeCharacter.ATTR_CHM), 11, "鼓舞 +1 魅力")
 	character.end_run()
@@ -340,7 +340,7 @@ func test_example_data_end_to_end() -> Variant:
 	_check_eq(character.get_attribute(AttributeCharacter.ATTR_CHM), 10, "魅力也回到本体")
 
 	# 祝福：局外临时，倒地时由判定脚本消除
-	TemporaryModifierTable.instantiate_for(character, "祝福")
+	TemporaryModifierTable.instantiate_for(character, "Blessing")
 	_check_eq(character.get_attribute(AttributeCharacter.ATTR_WIS), 11, "祝福 +1 感知")
 	_check_eq(character.get_attribute(AttributeCharacter.ATTR_CHM), 12, "祝福 +2 魅力")
 	character.take_damage(999)
@@ -355,20 +355,20 @@ func test_instances_are_independent() -> Variant:
 	var first: AttributeCharacter = _spawn()
 	var second: AttributeCharacter = _spawn()
 
-	var on_first: AttributeModifier = TemporaryModifierTable.instantiate_for(first, "虚弱")
-	var on_second: AttributeModifier = TemporaryModifierTable.instantiate_for(second, "虚弱")
+	var on_first: AttributeModifier = TemporaryModifierTable.instantiate_for(first, "Weakness")
+	var on_second: AttributeModifier = TemporaryModifierTable.instantiate_for(second, "Weakness")
 	_check(on_first != on_second, "两个角色各拿到一份独立实例")
-	_check(on_first != TemporaryModifierTable.find("虚弱"), "实例不是表里的模板元素")
+	_check(on_first != TemporaryModifierTable.find("Weakness"), "实例不是表里的模板元素")
 
 	first.tick(8.0)
 	_check(first.active_modifiers.is_empty(), "第一个角色的计时走完，修正消失")
 	second.tick(0.1)
 	_check_eq(second.active_modifiers.size(), 1, "第二个角色的计时器没被影响")
 	_check_eq(second.get_attribute(AttributeCharacter.ATTR_STR), 7, "第二个角色的 -3 还在")
-	_check(TemporaryModifierTable.find("虚弱").is_expiry_valid(), "模板本身没被改")
+	_check(TemporaryModifierTable.find("Weakness").is_expiry_valid(), "模板本身没被改")
 
 	# 同一个角色再施加同一条：来源 id = 候选键，非叠加 → 替换而不是叠两份
-	TemporaryModifierTable.instantiate_for(first, "虚弱")
+	TemporaryModifierTable.instantiate_for(first, "Weakness")
 	_check_eq(first.active_modifiers.size(), 1, "同名修正不会叠加")
 	_check_eq(first.get_attribute(AttributeCharacter.ATTR_STR), 7, "只算一份")
 	return _verdict("test_instances_are_independent")

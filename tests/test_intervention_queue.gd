@@ -5,7 +5,7 @@ var a: Node
 var b: Node
 
 func setup() -> bool:
-	scene = load("res://scenes/stance_trial.tscn").instantiate()
+	scene = load("res://scenes/stance_trial_controller.tscn").instantiate()
 	scene.get_node("AIBootstrap").autostart = false
 	add_child(scene)
 	c = scene.get_node("BattleController")

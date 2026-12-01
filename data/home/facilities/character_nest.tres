@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FacilityDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/home/definitions/facility_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"character_nest"
+display_name = "Nest"
+description = "Consumes resources to hatch new mouse units and determines roster capacity."
+icon = "🥚"
+kind = &"character"
+start_level = 1
+max_level = 3
+upgrade_costs = [{
+"gold": 80,
+"herb": 10
+}, {
+"crystal": 5,
+"gold": 200
+}]
+capacity_per_level = Array[int]([3, 5, 8])
+product_ids = PackedStringArray("mouse_scout", "mouse_guard")

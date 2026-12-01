@@ -107,7 +107,7 @@ func _start_report(report: Dictionary) -> bool:
 
 func _execute(runner: RefCounted, token: int) -> void:
 	await runner.call("execute")
-	if token != _generation:
+	if not is_instance_valid(self) or token != _generation:
 		return
 	_release()
 	_set_state("finished")

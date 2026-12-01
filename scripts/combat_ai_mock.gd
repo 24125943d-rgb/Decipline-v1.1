@@ -65,7 +65,7 @@ static func get_character_program_ast() -> Dictionary:
 
 ## Opt-in contact program; legacy/B and bootstrap remain unchanged.
 static func get_character_attach_program_ast() -> Dictionary:
-	var program: Dictionary = get_character_program_ast()
+	var program: Dictionary = get_character_program_ast().duplicate(true)
 	program.body[0].condition = {
 		"type": "expression", "operator": "attach",
 		"left": _variable("Self"), "right": _variable("Enemy.visible.closest"), "value": null

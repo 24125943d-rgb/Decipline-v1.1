@@ -1,4 +1,5 @@
 class_name VisionTrialSelector
+
 extends VisionTrial
 ## 试用场景的交互：[b]鼠标左键点击角色 → 获取并显示该角色当前的视野[/b]。
 ##
@@ -14,7 +15,7 @@ extends VisionTrial
 ## [br][b]前置[/b]：角色要挂 [CharacterVision]（判定）和 [VisionAreaRenderer]（可视化）；
 ## 本脚本只负责"切换在看谁"，不参与判定。
 
-@export_group("接线 / Wiring")
+@export_group("Wiring")
 ## 用来做屏幕射线投射的相机：沿用基类的 [member VisionTrial.camera_path]。
 ## 点击射线要打中哪些层：默认角色身体 + 受击判定。
 @export_flags_3d_physics var click_mask: int = Character.LAYER_CHARACTER | Character.LAYER_HURTBOX
@@ -23,6 +24,8 @@ extends VisionTrial
 ## 屏幕射线的最大长度。
 @export var click_range: float = 500.0
 
+@export var battle_controller_path: NodePath = ^"BattleController"
+@export var result_scene_path: String = "res://scenes/app/BattleResultUI.tscn"
 @export_group("HUD")
 ## 是否显示左上角的视野读数。
 @export var show_hud: bool = true
@@ -35,6 +38,7 @@ var _label: Label = null
 var _elapsed: float = 0.0
 ## 场景里所有"可被查看"的角色（挂了 VisionArea 的）。
 var _candidates: Array[Character] = []
+var _is_transitioning_result: bool = false
 
 # ------------------------------------------------------------------ 生命周期
 func _ready() -> void:
@@ -51,7 +55,7 @@ func _ready() -> void:
 	if show_hud:
 		_build_hud()
 	select_character(get_node_or_null(initial_selection) as Character)
-
+#	_connect_battle_controller()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton):
@@ -132,6 +136,36 @@ func visible_names(character: Character) -> PackedStringArray:
 			names.append(String(target.name))
 	return names
 
+# 【注释】旧战斗控制器连接，新BattleManager不走这里；B调试旧沙盒时再取消注释
+# func _connect_battle_controller() -> void:
+# 	var controller: Node = get_node_or_null(battle_controller_path)
+# 	if controller == null:
+# 		push_warning("VisionTrialSelector: BattleController not found at path %s" % battle_controller_path)
+# 		return
+# 	if controller.has_signal(&"battle_ended"):
+# 		var cb := Callable(self, &"_on_battle_ended")
+# 		if not controller.is_connected(&"battle_ended", cb):
+# 			controller.connect(&"battle_ended", cb)
+			
+func _on_battle_ended(result: BattleResult) -> void:
+	if _is_transitioning_result:
+		return
+	_is_transitioning_result = true
+	
+	# 直接用 class_name 访问静态pending_result，不用load文件
+	BattleResultUI.pending_result = result
+	
+	if result_scene_path.is_empty():
+		push_warning("VisionTrialSelector: result_scene_path is empty.")
+		_is_transitioning_result = false
+		return
+	var err: Error = get_tree().change_scene_to_file(result_scene_path)
+	if err != OK:
+		_is_transitioning_result = false
+		push_error("VisionTrialSelector: failed to open %s (err %d)" % [result_scene_path, err])
+
+
+		
 # ------------------------------------------------------------------ 内部
 ## 可被查看的角色 = 基类收进来的角色里，挂了 [VisionAreaRenderer] 的那些。
 func _collect_candidates() -> void:

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HomeResourceDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/home/definitions/home_resource_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"herb"
+display_name = "Herb"
+description = "Basic production material"
+icon = "🌿"
+start_amount = 30

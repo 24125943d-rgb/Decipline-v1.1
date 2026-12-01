@@ -4,11 +4,11 @@
 [ext_resource type="Script" uid="uid://cqpesnfprr3yq" path="res://scripts/character_vision.gd" id="2_vision"]
 [ext_resource type="Script" uid="uid://ddcl64h7chton" path="res://scripts/vision_area_renderer.gd" id="3_vision_area"]
 [ext_resource type="Script" uid="uid://cv6lpil7slcfj" path="res://scripts/vision_trial_selector.gd" id="4_selector"]
-[ext_resource type="Script" path="res://scripts/camera_orbit_controller.gd" id="5_camera"]
-[ext_resource type="Script" path="res://scripts/camera_ui_buttons.gd" id="6_camera_ui"]
-
-[ext_resource type="Script" path="res://scripts/character_attack.gd" id="7_attack"]
-[ext_resource type="Script" path="res://scripts/attack_area_renderer.gd" id="8_attack_area"]
+[ext_resource type="Script" uid="uid://c8gjksioyvka2" path="res://scripts/camera_orbit_controller.gd" id="5_camera"]
+[ext_resource type="Script" uid="uid://dv3p8c7b8iwy5" path="res://scripts/camera_ui_buttons.gd" id="6_camera_ui"]
+[ext_resource type="Script" uid="uid://bmel8sledr7pg" path="res://scripts/character_attack.gd" id="7_attack"]
+[ext_resource type="Script" uid="uid://dkdeprxgnsnhl" path="res://scripts/attack_area_renderer.gd" id="8_attack_area"]
+[ext_resource type="Theme" uid="uid://0f0g5r2hq84n" path="res://ui_theme/SciFiStyle.tres" id="9_bjyvv"]
 
 [sub_resource type="Environment" id="Environment_trial"]
 background_mode = 1
@@ -111,6 +111,15 @@ view_radius = 25.0
 script = ExtResource("3_vision_area")
 ray_count = 72
 
+[node name="Attack" type="Node3D" parent="CharacterA" unique_id=91252319]
+script = ExtResource("7_attack")
+range_shape = 1
+attack_range = 4.0
+fov_degrees = 95.0
+
+[node name="AttackArea" type="Node3D" parent="CharacterA" unique_id=1818418306]
+script = ExtResource("8_attack_area")
+
 [node name="CharacterB" parent="." unique_id=320711323 instance=ExtResource("1_character")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.9, -6)
 strength = 0
@@ -130,6 +139,16 @@ script = ExtResource("3_vision_area")
 enabled = false
 ray_count = 72
 
+[node name="Attack" type="Node3D" parent="CharacterB" unique_id=329207532]
+script = ExtResource("7_attack")
+range_shape = 2
+box_size = Vector2(3, 5)
+offset = Vector3(0, 0, -2)
+
+[node name="AttackArea" type="Node3D" parent="CharacterB" unique_id=483395362]
+script = ExtResource("8_attack_area")
+enabled = false
+
 [node name="CharacterC" parent="." unique_id=2014038985 instance=ExtResource("1_character")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.9, -6)
 strength = 0
@@ -148,6 +167,14 @@ view_radius = 30.0
 script = ExtResource("3_vision_area")
 enabled = false
 ray_count = 72
+
+[node name="Attack" type="Node3D" parent="CharacterC" unique_id=977070868]
+script = ExtResource("7_attack")
+attack_range = 3.0
+
+[node name="AttackArea" type="Node3D" parent="CharacterC" unique_id=1712146556]
+script = ExtResource("8_attack_area")
+enabled = false
 
 [node name="CharacterD" parent="." unique_id=1575649872 instance=ExtResource("1_character")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, 0.9, 2)
@@ -259,62 +286,41 @@ surface_material_override/0 = SubResource("Material_obstacle")
 [node name="Shape" type="CollisionShape3D" parent="BackWall" unique_id=494893]
 shape = SubResource("BoxShape_backwall")
 
-[node name="Attack" type="Node3D" parent="CharacterA"]
-script = ExtResource("7_attack")
-range_shape = 1
-attack_range = 4.0
-fov_degrees = 95.0
-
-[node name="AttackArea" type="Node3D" parent="CharacterA"]
-script = ExtResource("8_attack_area")
-
-[node name="Attack" type="Node3D" parent="CharacterB"]
-script = ExtResource("7_attack")
-range_shape = 2
-box_size = Vector2(3, 5)
-offset = Vector3(0, 0, -2)
-
-[node name="AttackArea" type="Node3D" parent="CharacterB"]
-script = ExtResource("8_attack_area")
-enabled = false
-
-[node name="Attack" type="Node3D" parent="CharacterC"]
-script = ExtResource("7_attack")
-attack_range = 3.0
-
-[node name="AttackArea" type="Node3D" parent="CharacterC"]
-script = ExtResource("8_attack_area")
-enabled = false
-
-[node name="CameraUI" type="CanvasLayer" parent="."]
+[node name="CameraUI" type="CanvasLayer" parent="." unique_id=869234631]
 script = ExtResource("6_camera_ui")
 
-[node name="RotateLeft" type="Button" parent="CameraUI"]
+[node name="RotateLeft" type="Button" parent="CameraUI" unique_id=1076374592]
 modulate = Color(1, 1, 1, 0.92)
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -78.0
-offset_right = 218.0
-offset_bottom = -22.0
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -28.0
+offset_right = 194.0
+offset_bottom = 28.0
+grow_vertical = 2
 focus_mode = 0
+theme = ExtResource("9_bjyvv")
 text = "◀ Rotate Left (Q)"
 
-[node name="RotateRight" type="Button" parent="CameraUI"]
+[node name="RotateRight" type="Button" parent="CameraUI" unique_id=1697406102]
 modulate = Color(1, 1, 1, 0.92)
+anchors_preset = 6
 anchor_left = 1.0
+anchor_top = 0.5
 anchor_right = 1.0
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = -218.0
-offset_top = -78.0
-offset_right = -24.0
-offset_bottom = -22.0
+anchor_bottom = 0.5
+offset_left = -194.0
+offset_top = -28.0
+offset_bottom = 28.0
+grow_horizontal = 0
+grow_vertical = 2
 focus_mode = 0
+theme = ExtResource("9_bjyvv")
 text = "Rotate Right (E) ▶"
 
-[node name="Restore" type="Button" parent="CameraUI"]
+[node name="Restore" type="Button" parent="CameraUI" unique_id=431880477]
 modulate = Color(1, 1, 1, 0.92)
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -218.0
@@ -322,4 +328,5 @@ offset_top = 22.0
 offset_right = -24.0
 offset_bottom = 78.0
 focus_mode = 0
+theme = ExtResource("9_bjyvv")
 text = "Restore View (R)"

@@ -1,7 +1,7 @@
 extends Node
 
 func test_central_confirmation_lifecycle() -> Variant:
-	var scene: Node = load("res://scenes/stance_trial.tscn").instantiate()
+	var scene: Node = load("res://scenes/stance_trial_controller.tscn").instantiate()
 	add_child(scene)
 	await get_tree().physics_frame
 	await get_tree().process_frame

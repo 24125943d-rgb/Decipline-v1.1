@@ -17,7 +17,7 @@ extends Node3D
 ## [br][b]注意[/b]：这是调试/表现组件，重算按 [member update_interval] 节流；
 ## 改完参数想立刻刷新用 [method request_update] 或 [method rebuild_now]。
 
-@export_group("接线 / Wiring")
+@export_group("Wiring")
 ## 留空则自动向上找同一棵树里的 [CharacterAttack]。
 @export var attack_path: NodePath
 ## 关掉就完全不重算，并把多边形 / 连线 / 贴花一起隐藏。
@@ -30,7 +30,7 @@ extends Node3D
 ## 重算间隔（秒）。0 = 每个物理帧都重算。
 @export_range(0.0, 2.0, 0.01) var update_interval: float = 0.08
 
-@export_group("多边形 / Polygon")
+@export_group("Polygon")
 ## 圆周上的采样方向数，越多边界越平滑。
 @export_range(8, 512, 1) var ray_count: int = 64
 ## 多边形贴在角色脚底所在的地面上（否则贴在组件自身的高度上）。
@@ -44,7 +44,7 @@ extends Node3D
 ## 边框是否穿透遮挡显示（方便一眼看出范围完全不受墙影响）。
 @export var border_through_walls: bool = true
 
-@export_group("贴花 / Decal")
+@export_group("Decal")
 @export var decal_enabled: bool = true:
 	set(value):
 		decal_enabled = value
@@ -67,7 +67,7 @@ extends Node3D
 @export var decal_flip_x: bool = false
 @export var decal_flip_z: bool = false
 
-@export_group("目标连线 / Target Lines")
+@export_group("Target Lines")
 @export var draw_target_lines: bool = true
 ## 目标在范围内的连线颜色。
 @export var inside_line_color: Color = Color(1.0, 0.4, 0.35, 1.0)

@@ -18,20 +18,20 @@ func _ready() -> void:
 	add_child(_engine)
 
 	var program: AST_Node = ASTManager.from_dictionary(_demo_program())
-	print("=== 源 AST ===")
+	print("=== Source AST ===")
 	print(ASTManager.serialize_ast_to_json(program))
 
 	_block_ui = await _engine.build_ui_from_ast(program)
 	if _block_ui == null:
-		push_error("演示场景：构建失败。")
+		push_error("Demo workspace: build failed.")
 		return
 	add_child(_block_ui)
 
 	# 反向：把当前 UI 编译回 AST，证明双向通路成立
 	var rebuilt: AST_Node = _engine.build_ast_from_ui(_block_ui)
-	print("=== 由 UI 重建的 AST ===")
+	print("=== AST Rebuilt from UI ===")
 	print(ASTManager.serialize_ast_to_json(rebuilt))
-	print("=== 双向一致: ", rebuilt != null and rebuilt.to_dictionary() == program.to_dictionary(), " ===")
+	print("=== Round-trip match: ", rebuilt != null and rebuilt.to_dictionary() == program.to_dictionary(), " ===")
 
 
 ## 演示程序：if (score > 3) { move_forward 3 fast; turn_left 90; repeat { say hello } }

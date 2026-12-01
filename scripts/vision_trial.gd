@@ -20,7 +20,7 @@ extends Node3D
 ##     print(character.name, " 看得见 ", trial.get_visibility_map()[character])
 ## [/codeblock]
 
-@export_group("摄影机 / Camera")
+@export_group("Camera")
 ## 相机节点（一般就叫 Camera3D）。
 @export var camera_path: NodePath = ^"Camera3D"
 ## 勾上才用 [member camera_initial_transform] 覆盖相机节点自身的姿态；
@@ -34,7 +34,7 @@ extends Node3D
 	Vector3(23.26268, 17.532846, 7.457945)
 )
 
-@export_group("场景内容 / Contents")
+@export_group("Contents")
 ## 场景里的角色实例。留空 = 自动收集本节点下所有 [Character]（按名字排序）。
 @export var characters: Array[Character] = []
 ## 场景里的障碍物（挡视线的物理体）。留空 = 自动收集所有落在

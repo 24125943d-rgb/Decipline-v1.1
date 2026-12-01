@@ -44,8 +44,8 @@ func to_dictionary() -> Dictionary:
 	}
 
 
-static func from_dictionary(data: Dictionary) -> BattleRequest:
-	var built := BattleRequest.new()
+static func from_dictionary(data: Dictionary) -> RefCounted:
+	var built: RefCounted = (load("res://scripts/battle/battle_request.gd") as GDScript).new()
 	built.battle_id = StringName(str(data.get("battle_id", "")))
 	built.random_seed = int(data.get("random_seed", 0))
 	built.time_limit_seconds = float(data.get("time_limit_seconds", 0.0))

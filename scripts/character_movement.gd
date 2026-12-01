@@ -32,7 +32,7 @@ var _character: Character = null
 func _ready() -> void:
 	_character = _resolve_character()
 	if _character == null:
-		push_warning("CharacterMovement: 没挂在 Character 下，移动不会生效。")
+		push_warning("CharacterMovement: not attached under a Character; movement will not take effect.")
 	set_physics_process(false)  # 没在移动时不占物理帧
 
 # ------------------------------------------------------------------ 移动

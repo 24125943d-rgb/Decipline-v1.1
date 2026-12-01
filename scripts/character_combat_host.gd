@@ -219,6 +219,8 @@ func attack(target: Character) -> bool:
 	return attack_range.attack(target)
 
 func _finish(token: int, result: ChaseResult) -> ChaseResult:
+	if not is_instance_valid(self):
+		return ChaseResult.CANCELLED
 	if token != command_generation:
 		return ChaseResult.CANCELLED
 	if result in [ChaseResult.CANNOT_ACT, ChaseResult.TARGET_LOST, ChaseResult.UNAVAILABLE] and manual_control:
@@ -284,4 +286,6 @@ func chase(target: Character, strict_vision: bool = false) -> ChaseResult:
 		direction.y = 0.0
 		movement.move(direction)
 		await get_tree().physics_frame
+		if not is_instance_valid(self) or not is_inside_tree():
+			return ChaseResult.CANCELLED
 	return ChaseResult.CANCELLED

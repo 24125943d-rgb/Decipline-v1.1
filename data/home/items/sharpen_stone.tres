@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/home/definitions/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"sharpen_stone"
+display_name = "Whetstone"
+description = "Increases attack power when equipped."
+icon = "🪨"
+category = &"equipment"
+stack_limit = 3
+effects = {
+"attack_bonus": 1
+}
+production_cost = {
+"crystal": 1,
+"gold": 8
+}
+facility_id = &"item_workshop"
+required_facility_level = 1

@@ -11,6 +11,7 @@ extends PanelContainer
 ## 本脚本同样不生成任何节点：节点树由 Prefabs/CommandBlockUI.tscn 提供。
 ## 硬约束：不得出现任何颜色或尺寸字面量。
 
+const UIType: GDScript = preload("res://BlockSystem/Logic/BlockUIType.gd")
 ## 调色板资源（Art 侧提供）。
 @export var palette: BlockPalette
 
@@ -63,7 +64,7 @@ func repair_slot(container: Node) -> void:
 	if container == null or container != args_container:
 		return
 	for child: Node in container.get_children():
-		if BlockSyncEngine.as_block(child) != null:
+		if UIType.as_block(child) != null:
 			return  # 还有积木占着就不补（多参数的指令由各自的位置自己照看）
 	SlotUI.ensure_in(container, AST_BlockSchema.ROLE_ARG)
 
@@ -89,19 +90,19 @@ func format_args(args: Array) -> String:
 ## 用调色板着色：几何取自 Theme，只覆盖 bg_color。
 func apply_palette() -> void:
 	if palette == null:
-		push_error("CommandUI (%s): 未挂载 BlockPalette，颜色无法注入。" % name)
+		push_error("CommandUI (%s): BlockPalette not assigned; cannot inject colors." % name)
 		return
 	# 必须显式传 theme type：单参调用不会查 theme_type_variation（README §7.1）
 	var base: StyleBox = get_theme_stylebox(&"panel", get_theme_type_variation())
 	if not base is StyleBoxFlat:
-		push_error("CommandUI (%s): theme type '%s' 没有 StyleBoxFlat('panel')。" % [name, get_theme_type_variation()])
+		push_error("CommandUI (%s): theme type '%s' has no StyleBoxFlat('panel')." % [name, get_theme_type_variation()])
 		return
 	var styled: StyleBoxFlat = (base as StyleBoxFlat).duplicate() as StyleBoxFlat
 	styled.bg_color = palette.get_background_color(AST_BlockSchema.CATEGORY_COMMAND)
 	add_theme_stylebox_override(&"panel", styled)
 	var problems: PackedStringArray = BlockStyleSpec.validate(styled)
 	if not problems.is_empty():
-		push_warning("CommandUI (%s): StyleBoxFlat 不符合规范 -> %s" % [name, ", ".join(problems)])
+		push_warning("CommandUI (%s): StyleBoxFlat out of spec -> %s" % [name, ", ".join(problems)])
 
 
 # ------------------------------------------------------------------ 拖放
@@ -119,18 +120,18 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 ## 指令块自己不做垂直吸附，而是把落点**转发给外层语句体**，
 ## 由语句体统一计算插入位。这样嵌套拖拽不依赖「引擎是否会把拖放事件回溯到父节点」。
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
-	var statement: StatementUI = enclosing_statement()
+	var statement: Control = enclosing_statement()
 	if statement == null:
 		return false
 	if not BlockDragDrop.can_drop_into(BlockDragDrop.payload_source(data), self):
 		return false
-	return statement.can_drop_in(data, get_parent() as VBoxContainer)
+	return bool(statement.call("can_drop_in", data, get_parent() as VBoxContainer))
 
 
 func _drop_data(_at_position: Vector2, data: Variant) -> void:
-	var statement: StatementUI = enclosing_statement()
+	var statement: Control = enclosing_statement()
 	if statement != null:
-		statement.drop_in(data, get_parent() as VBoxContainer)
+		statement.call("drop_in", data, get_parent() as VBoxContainer)
 
 
 func _notification(what: int) -> void:
@@ -142,10 +143,10 @@ func _notification(what: int) -> void:
 
 
 ## 外层语句体（指令块总是挂在某个语句体里）。
-func enclosing_statement() -> StatementUI:
+func enclosing_statement() -> Control:
 	var node: Node = get_parent()
 	while node != null:
-		if node is StatementUI:
-			return node
+		if UIType.matches(node, UIType.STATEMENT):
+			return node as Control
 		node = node.get_parent()
 	return null

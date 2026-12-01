@@ -28,17 +28,17 @@ const GITKEEP_CONTENT: String = "# 占位文件：让 Git 跟踪该空目录，�
 
 ## 结构树说明，用于打印到输出面板。
 const LAYOUT_DESCRIPTION: Dictionary = {
-	"Core": "纯数据层：AST 节点与解析器",
-	"Logic": "交互层：拖拽、吸附、撤销重做",
-	"Art/Themes": "美术专区：.theme 与 StyleBox",
-	"Art/Palettes": "美术专区：.tres 配色资源",
-	"Art/Icons": "美术专区：图标资源",
-	"Prefabs": "组装层：代码块模板场景 (.tscn)",
+	"Core": "Pure data layer: AST nodes and parser",
+	"Logic": "Interaction layer: drag-and-drop, snapping, undo/redo",
+	"Art/Themes": "Art assets: .theme and StyleBox",
+	"Art/Palettes": "Art assets: .tres palette resources",
+	"Art/Icons": "Art assets: icon resources",
+	"Prefabs": "Assembly layer: block template scenes (.tscn)",
 }
 
 
 func _run() -> void:
-	print("=== BlockSystem 结构引导开始 ===")
+	print("=== BlockSystem structure bootstrap started ===")
 	_ensure_directory(MODULE_ROOT)
 	for relative_path: String in LAYOUT:
 		_ensure_directory(MODULE_ROOT.path_join(relative_path))
@@ -47,19 +47,19 @@ func _run() -> void:
 	EditorInterface.get_resource_filesystem().scan()
 
 	_print_layout()
-	print("=== BlockSystem 结构引导完成 ===")
+	print("=== BlockSystem structure bootstrap finished ===")
 
 
 ## 创建目录（含中间层级）并补齐 .gitkeep；已存在时跳过。
 func _ensure_directory(path: String) -> void:
 	if DirAccess.dir_exists_absolute(path):
-		print("  [已存在] %s/" % path)
+		print("  [EXISTS]  %s/" % path)
 	else:
 		var error: Error = DirAccess.make_dir_recursive_absolute(path)
 		if error != OK:
-			push_error("BlockSystem: 目录创建失败 %s（错误码 %d）" % [path, error])
+			push_error("BlockSystem: failed to create directory %s (error %d)" % [path, error])
 			return
-		print("  [新建]   %s/" % path)
+		print("  [CREATED] %s/" % path)
 	_ensure_gitkeep(path)
 
 
@@ -70,7 +70,7 @@ func _ensure_gitkeep(directory: String) -> void:
 		return
 	var file: FileAccess = FileAccess.open(keep_path, FileAccess.WRITE)
 	if file == null:
-		push_warning("BlockSystem: 无法写入 %s（错误码 %d）" % [keep_path, FileAccess.get_open_error()])
+		push_warning("BlockSystem: failed to write %s (error %d)" % [keep_path, FileAccess.get_open_error()])
 		return
 	file.store_string(GITKEEP_CONTENT)
 	file.close()
@@ -79,11 +79,11 @@ func _ensure_gitkeep(directory: String) -> void:
 func _print_layout() -> void:
 	print("")
 	print("res://BlockSystem/")
-	print("├── Core/          纯数据层：AST 节点与解析器")
-	print("├── Logic/         交互层：拖拽、吸附、撤销重做")
-	print("├── Art/           美术专区")
-	print("│   ├── Themes/    .theme 与 StyleBox")
-	print("│   ├── Palettes/  .tres 配色资源")
-	print("│   └── Icons/     图标资源")
-	print("└── Prefabs/       组装层：代码块模板场景 (.tscn)")
+	print("├── Core/          Pure data layer: AST nodes and parser")
+	print("├── Logic/         Interaction layer: drag-and-drop, snapping, undo/redo")
+	print("├── Art/           Art assets")
+	print("│   ├── Themes/    .theme and StyleBox")
+	print("│   ├── Palettes/  .tres palette resources")
+	print("│   └── Icons/     icon resources")
+	print("└── Prefabs/       Assembly layer: block template scenes (.tscn)")
 	print("")

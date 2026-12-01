@@ -34,7 +34,7 @@ const WIS: int = 4
 const CHM: int = 5
 const ATTRIBUTE_COUNT: int = 6
 
-@export_group("标识 / Identity")
+@export_group("Identity")
 ## 来源标识：同一个 id 的非叠加改动会互相替换（刷新），也方便整批移除。
 @export var id: StringName = &""
 ## 显示名（“狂暴”“祝福”…），只用于日志和调试。
@@ -44,7 +44,7 @@ const ATTRIBUTE_COUNT: int = 6
 ## true = 同 id 也各自独立叠加（可叠多层）；false = 同 id 替换。
 @export var stackable: bool = false
 
-@export_group("增减 / Deltas")
+@export_group("Deltas")
 ## 六个属性各自的增减。变量本体是自然数，但这里的增减可以是负数。
 @export var strength: int = 0
 @export var dexterity: int = 0
@@ -53,7 +53,7 @@ const ATTRIBUTE_COUNT: int = 6
 @export var wisdom: int = 0
 @export var charisma: int = 0
 
-@export_group("结束判定 / Expiry")
+@export_group("Expiry")
 ## 结束判定脚本，见 [ModifierExpiry]。[b]计时也归它管[/b]——修正本身不记录持续时间
 ## （局内是即时战略，局外是回合 / 步数制，时间单位由脚本自己决定）。
 ## 临时修正必须非空，从临时修正表登记时会校验。

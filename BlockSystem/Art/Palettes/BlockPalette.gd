@@ -61,7 +61,7 @@ func get_color_for_category(p_category: StringName) -> Color:
 		CATEGORY_STATEMENT:
 			return statement_color
 		_:
-			push_error("BlockPalette: 未知积木类别 '%s'。" % p_category)
+			push_error("BlockPalette: unknown block category '%s'." % p_category)
 			return Color.TRANSPARENT
 
 
@@ -79,9 +79,9 @@ func validate() -> PackedStringArray:
 	for property: String in COLOR_PROPERTIES:
 		var value: Color = get(property)
 		if value.r == 0.0 and value.g == 0.0 and value.b == 0.0:
-			problems.append("%s 仍是未配置的默认黑，请在 .tres 里设置。" % property)
+			problems.append("%s is still unconfigured default black; set it in the .tres file." % property)
 	if background_alpha < BG_ALPHA_MIN or background_alpha > BG_ALPHA_MAX:
-		problems.append("background_alpha=%.3f 超出规范区间 %.0f%%~%.0f%%。" % [
+		problems.append("background_alpha=%.3f is out of spec range %.0f%%..%.0f%%." % [
 			background_alpha, BG_ALPHA_MIN * 100.0, BG_ALPHA_MAX * 100.0,
 		])
 	return problems

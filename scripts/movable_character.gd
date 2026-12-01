@@ -14,7 +14,7 @@ extends Character
 ## unit.stop()
 ## [/codeblock]
 
-@export_group("移动 / Movement")
+@export_group("Movement")
 ## 移动速度（米/秒）。写入后会同步到 [CharacterMovement] 组件，组件才是运行时的权威值。
 @export var speed: float:
 	get:
@@ -34,7 +34,7 @@ func _ready() -> void:
 		self, CharacterTraits.TRAIT_MOVEMENT
 	) as CharacterMovement
 	if _movement == null:
-		push_warning("MovableCharacter: 移动组件没装上，移动不会生效。")
+		push_warning("MovableCharacter: Movement component not attached; movement will not take effect.")
 		return
 	_movement.speed = _speed  # 把 Inspector 里配的值灌进组件
 

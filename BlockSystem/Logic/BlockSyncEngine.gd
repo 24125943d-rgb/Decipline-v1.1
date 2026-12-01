@@ -76,10 +76,10 @@ func _ready() -> void:
 ## 返回 null 表示：入参为 null / 引擎不在场景树里 / 模板缺失 / 本次构建已被更晚的构建取消。
 func build_ui_from_ast(ast_node: AST_Node) -> Control:
 	if ast_node == null:
-		push_error("BlockSyncEngine.build_ui_from_ast: 传入 null。")
+		push_error("BlockSyncEngine.build_ui_from_ast: passed null.")
 		return null
 	if not is_inside_tree():
-		push_error("BlockSyncEngine.build_ui_from_ast: 引擎不在场景树里，无法 await process_frame。")
+		push_error("BlockSyncEngine.build_ui_from_ast: engine is not inside scene tree; cannot await process_frame.")
 		return null
 	_generation += 1
 	_built_since_yield = 0
@@ -92,16 +92,16 @@ func _build_node(model: AST_Node, generation: int) -> Control:
 	var kind: StringName = AST_BlockSchema.kind_of(model)
 	var template_path: String = TEMPLATES.get(kind, "")
 	if template_path.is_empty():
-		push_error("BlockSyncEngine: 没有为种类 '%s' 注册模板。" % kind)
+		push_error("BlockSyncEngine: no template registered for kind '%s'." % kind)
 		return null
 	var scene: PackedScene = load(template_path) as PackedScene
 	if scene == null:
-		push_error("BlockSyncEngine: 模板加载失败 %s" % template_path)
+		push_error("BlockSyncEngine: failed to load template %s" % template_path)
 		return null
 
 	var ui: Control = scene.instantiate() as Control
 	if ui == null:
-		push_error("BlockSyncEngine: 模板 %s 的根节点不是 Control。" % template_path)
+		push_error("BlockSyncEngine: root node of template %s is not a Control." % template_path)
 		return null
 	_inject_palette(ui)
 	_bind_model(ui, model)
@@ -148,7 +148,7 @@ func _inject_palette(ui: Control) -> void:
 
 func _bind_model(ui: Control, model: AST_Node) -> void:
 	if not ui.has_method(&"bind_model"):
-		push_error("BlockSyncEngine: %s 没有实现 bind_model()，不符合积木 UI 协议。" % ui.get_scene_file_path())
+		push_error("BlockSyncEngine: %s does not implement bind_model() protocol." % ui.get_scene_file_path())
 		return
 	ui.call(&"bind_model", model)
 
@@ -156,11 +156,11 @@ func _bind_model(ui: Control, model: AST_Node) -> void:
 func _slot_for(ui: Control, role: StringName) -> Node:
 	var property: StringName = ROLE_SLOTS.get(role, &"")
 	if property.is_empty():
-		push_error("BlockSyncEngine: 角色 '%s' 没有注册插槽属性。" % role)
+		push_error("BlockSyncEngine: no slot property registered for role '%s'." % role)
 		return null
 	var slot: Node = ui.get(property) as Node
 	if slot == null:
-		push_error("BlockSyncEngine: %s 上取不到插槽 '%s'。" % [ui.name, property])
+		push_error("BlockSyncEngine: slot '%s' not found on %s." % [property, ui.name])
 	return slot
 
 
@@ -190,11 +190,11 @@ func _on_reorder_requested(_action: int, _index: int, _payload: Dictionary, _sou
 ## 目前没有文本编辑 UI，这些值在界面上改不了，只能沿用。
 func build_ast_from_ui(ui_root: Node) -> AST_Node:
 	if ui_root == null:
-		push_error("BlockSyncEngine.build_ast_from_ui: 传入 null。")
+		push_error("BlockSyncEngine.build_ast_from_ui: passed null.")
 		return null
 	var block: Control = as_block(ui_root)
 	if block == null:
-		push_error("BlockSyncEngine.build_ast_from_ui: %s 不是积木控件。" % ui_root.name)
+		push_error("BlockSyncEngine.build_ast_from_ui: %s is not a block Control." % ui_root.name)
 		return null
 	return _compile_node(block)
 
@@ -211,7 +211,7 @@ func _compile_node(block: Control) -> AST_Node:
 		return _compile_expression(block)
 	if UIType.matches(block, UIType.COMMAND):
 		return _compile_command(block)
-	push_error("BlockSyncEngine: 无法编译未知积木 %s。" % block.get_scene_file_path())
+	push_error("BlockSyncEngine: cannot compile unknown block %s." % block.get_scene_file_path())
 	return null
 
 

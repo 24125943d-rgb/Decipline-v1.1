@@ -14,3 +14,9 @@ static func matches(node: Node, path: String) -> bool:
 			return true
 		script = script.get_base_script()
 	return false
+
+
+static func as_block(node: Node) -> Control:
+	if matches(node, STATEMENT) or matches(node, EXPRESSION) or matches(node, COMMAND):
+		return node as Control
+	return null

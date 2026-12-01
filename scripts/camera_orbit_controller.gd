@@ -20,7 +20,7 @@ extends Camera3D
 ##
 ## [br]俯仰角不提供按键控制：始终保持初始俯仰，只有 Q/E 的偏航和滚轮的半径会变。
 
-@export_group("速度 / Speeds")
+@export_group("Speeds")
 ## Q / E 的旋转速度（度/秒）。
 @export var yaw_speed_degrees: float = 90.0
 ## WASD 的平移速度（米/秒）。
@@ -28,7 +28,7 @@ extends Camera3D
 ## 滚轮每一格的缩放倍率。
 @export_range(1.01, 2.0, 0.01) var zoom_factor: float = 1.12
 
-@export_group("范围 / Limits")
+@export_group("Limits")
 ## 极坐标半径的最小值（米）。
 @export var min_distance: float = 3.0
 ## 极坐标半径的最大值（米）。
@@ -45,7 +45,7 @@ enum PanButton {
 	MIDDLE = MOUSE_BUTTON_MIDDLE,
 }
 
-@export_group("鼠标拖动 / Mouse Drag")
+@export_group("Mouse Drag")
 ## 拖动平移可以绑定的鼠标键，默认[b]左键 + 右键[/b]（中键也随时可以加回来）。
 ## 左键同时承担"点击角色查看视野"：按下的瞬间先完成选取，接着移动就变成拖动平移，
 ## 两者互不干扰——选取只认按下，平移只认移动。

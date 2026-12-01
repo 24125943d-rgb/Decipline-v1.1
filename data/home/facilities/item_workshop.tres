@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FacilityDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/home/definitions/facility_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"item_workshop"
+display_name = "Workshop"
+description = "Consumes resources to craft items."
+icon = "🔨"
+kind = &"item"
+start_level = 1
+max_level = 3
+upgrade_costs = [{
+"gold": 60
+}, {
+"crystal": 3,
+"gold": 150
+}]
+capacity_per_level = Array[int]([])
+product_ids = PackedStringArray("bandage", "sharpen_stone", "crystal_tonic")

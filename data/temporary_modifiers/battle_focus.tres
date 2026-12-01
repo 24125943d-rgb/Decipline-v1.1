@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_temp")
 primary_key = 3
-name = "战意"
-description = "固定值正面修正：力量 +2、体质 +1，一直生效到局结束（局内永久）"
+name = "Battle Focus"
+description = "Fixed-value positive modifier: Strength +2, Constitution +1; active until the run ends (in-run permanent)."
 kind = 1
 polarity = 0
 fixed_value = true

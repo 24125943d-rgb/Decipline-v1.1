@@ -22,12 +22,12 @@ const INDENT: String = "\t"
 ## 反序列化：JSON 文本 -> AST 树。失败时返回 null。
 static func parse_json_to_ast(json_string: String) -> AST_Node:
 	if json_string.strip_edges().is_empty():
-		push_error("ASTManager.parse_json_to_ast: 输入为空字符串。")
+		push_error("ASTManager.parse_json_to_ast: input string is empty.")
 		return null
 	var parser: JSON = JSON.new()
 	var error: Error = parser.parse(json_string)
 	if error != OK:
-		push_error("ASTManager.parse_json_to_ast: 第 %d 行解析失败（错误码 %d）：%s" % [
+		push_error("ASTManager.parse_json_to_ast: parse failed at line %d (error %d): %s" % [
 			maxi(parser.get_error_line(), 1), error, parser.get_error_message(),
 		])
 		return null
@@ -37,7 +37,7 @@ static func parse_json_to_ast(json_string: String) -> AST_Node:
 ## 把已解析的 JSON 数据还原成 AST 树（按 type 字段派发到具体子类）。
 static func from_dictionary(payload: Variant) -> AST_Node:
 	if typeof(payload) != TYPE_DICTIONARY:
-		push_error("ASTManager.from_dictionary: 期望节点为 Dictionary，实际为 %s。" % type_string(typeof(payload)))
+		push_error("ASTManager.from_dictionary: expected Dictionary, got %s." % type_string(typeof(payload)))
 		return null
 	var data: Dictionary = payload
 	var kind: String = String(data.get("type", ""))
@@ -51,14 +51,14 @@ static func from_dictionary(payload: Variant) -> AST_Node:
 		AST_Expression.TYPE_EXPRESSION:
 			return _read_expression(data)
 		_:
-			push_error("ASTManager.from_dictionary: 未知节点类型 '%s'。" % kind)
+			push_error("ASTManager.from_dictionary: unknown node type '%s'." % kind)
 			return null
 
 
 ## 序列化：AST 树 -> JSON 文本。缩进输出、键名排序，结果稳定可比对。失败时返回空串。
 static func serialize_ast_to_json(ast_root: AST_Node) -> String:
 	if ast_root == null:
-		push_error("ASTManager.serialize_ast_to_json: 根节点为 null。")
+		push_error("ASTManager.serialize_ast_to_json: ast_root is null.")
 		return ""
 	return JSON.stringify(ast_root.to_dictionary(), INDENT, true)
 
@@ -72,20 +72,20 @@ static func _read_statement(data: Dictionary) -> AST_Statement:
 	if raw_condition != null:
 		statement.condition = from_dictionary(raw_condition) as AST_Expression
 		if statement.condition == null:
-			push_error("ASTManager: statement.condition 必须是 expression 节点。")
+			push_error("ASTManager: statement.condition must be an expression node.")
 			return null
 
 	var raw_body: Variant = data.get("body", [])
 	if raw_body != null:
 		if typeof(raw_body) != TYPE_ARRAY:
-			push_error("ASTManager: statement.body 必须是数组。")
+			push_error("ASTManager: statement.body must be an Array.")
 			return null
 		var entries: Array = raw_body
 		var body: Array[AST_Node] = []
 		for entry: Variant in entries:
 			var child: AST_Node = from_dictionary(entry)
 			if child == null:
-				push_error("ASTManager: statement.body 中存在无法解析的子节点。")
+				push_error("ASTManager: statement.body contains an unparseable child node.")
 				return null
 			body.append(child)
 		statement.body = body
@@ -93,14 +93,14 @@ static func _read_statement(data: Dictionary) -> AST_Statement:
 	var raw_else: Variant = data.get("else_body", [])
 	if raw_else != null:
 		if typeof(raw_else) != TYPE_ARRAY:
-			push_error("ASTManager: statement.else_body 必须是数组。")
+			push_error("ASTManager: statement.else_body must be an Array.")
 			return null
 		var else_entries: Array = raw_else
 		var else_body: Array[AST_Node] = []
 		for entry: Variant in else_entries:
 			var else_child: AST_Node = from_dictionary(entry)
 			if else_child == null:
-				push_error("ASTManager: statement.else_body 中存在无法解析的子节点。")
+				push_error("ASTManager: statement.else_body contains an unparseable child node.")
 				return null
 			else_body.append(else_child)
 		statement.else_body = else_body
@@ -123,7 +123,7 @@ static func _read_command(data: Dictionary) -> AST_Command:
 	var raw_args: Variant = data.get("args", [])
 	if raw_args != null:
 		if typeof(raw_args) != TYPE_ARRAY:
-			push_error("ASTManager: command.args 必须是数组。")
+			push_error("ASTManager: command.args must be an Array.")
 			return null
 		# 归一化并深拷贝：让 AST 与外部 JSON 解析结果不共享容器引用。
 		# Dictionary 元素按节点解析（对象参数，例如「攻击哪个角色」），其余保持字面量。
@@ -132,7 +132,7 @@ static func _read_command(data: Dictionary) -> AST_Command:
 			if typeof(entry) == TYPE_DICTIONARY and (entry as Dictionary).has("type"):
 				var node: AST_Node = from_dictionary(entry)
 				if node == null:
-					push_error("ASTManager: command.args 中存在无法解析的节点参数。")
+					push_error("ASTManager: command.args contains an unparseable node argument.")
 					return null
 				args.append(node)
 			else:
@@ -151,14 +151,14 @@ static func _read_expression(data: Dictionary) -> AST_Expression:
 	if raw_left != null:
 		expression.left = from_dictionary(raw_left) as AST_Expression
 		if expression.left == null:
-			push_error("ASTManager: expression.left 必须是 expression 节点。")
+			push_error("ASTManager: expression.left must be an expression node.")
 			return null
 
 	var raw_right: Variant = data.get("right", null)
 	if raw_right != null:
 		expression.right = from_dictionary(raw_right) as AST_Expression
 		if expression.right == null:
-			push_error("ASTManager: expression.right 必须是 expression 节点。")
+			push_error("ASTManager: expression.right must be an expression node.")
 			return null
 
 	return expression

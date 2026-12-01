@@ -33,7 +33,7 @@ const ALPHA_TOLERANCE: float = 0.001
 ## 校验一个 StyleBoxFlat 是否符合规范，返回所有偏差描述。
 static func validate(stylebox: StyleBoxFlat) -> PackedStringArray:
 	if stylebox == null:
-		return PackedStringArray(["StyleBoxFlat 为 null，无法校验。"])
+		return PackedStringArray(["StyleBoxFlat is null; cannot validate."])
 
 	var problems: PackedStringArray = []
 	_expect_float(problems, "content_margin_top", stylebox.content_margin_top, CONTENT_MARGIN_TOP)
@@ -55,7 +55,7 @@ static func validate(stylebox: StyleBoxFlat) -> PackedStringArray:
 static func _expect_alpha(problems: PackedStringArray, stylebox: StyleBoxFlat) -> void:
 	var alpha: float = stylebox.bg_color.a
 	if alpha < BlockPalette.BG_ALPHA_MIN - ALPHA_TOLERANCE or alpha > BlockPalette.BG_ALPHA_MAX + ALPHA_TOLERANCE:
-		problems.append("bg_color.a 应在 %.2f~%.2f 之间，实际 %.2f。" % [
+		problems.append("bg_color.a should be in %.2f..%.2f, got %.2f." % [
 			BlockPalette.BG_ALPHA_MIN, BlockPalette.BG_ALPHA_MAX, alpha,
 		])
 
@@ -66,7 +66,7 @@ static func is_compliant(stylebox: StyleBoxFlat) -> bool:
 
 ## 规范的一句话摘要，便于日志与文档引用。
 static func describe() -> String:
-	return "content_margin T/B=%s L/R=%s；border_width T/B=%s L/R=%s；bg alpha %s%%~%s%%" % [
+	return "content_margin T/B=%s L/R=%s; border_width T/B=%s L/R=%s; bg alpha %s%%~%s%%" % [
 		CONTENT_MARGIN_TOP, CONTENT_MARGIN_LEFT,
 		BORDER_WIDTH_TOP, BORDER_WIDTH_LEFT,
 		BlockPalette.BG_ALPHA_MIN * 100.0, BlockPalette.BG_ALPHA_MAX * 100.0,
@@ -75,9 +75,9 @@ static func describe() -> String:
 
 static func _expect_float(problems: PackedStringArray, property: String, actual: float, expected: float) -> void:
 	if not is_equal_approx(actual, expected):
-		problems.append("%s 应为 %s，实际 %s。" % [property, expected, actual])
+		problems.append("%s expected %s, got %s." % [property, expected, actual])
 
 
 static func _expect_int(problems: PackedStringArray, property: String, actual: int, expected: int) -> void:
 	if actual != expected:
-		problems.append("%s 应为 %d，实际 %d。" % [property, expected, actual])
+		problems.append("%s expected %d, got %d." % [property, expected, actual])

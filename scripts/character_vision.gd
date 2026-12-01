@@ -26,7 +26,7 @@ signal target_exited_view(target: Character)
 signal view_updated(visible_targets: Array)
 
 # ------------------------------------------------------------------ 视野
-@export_group("视野 / Field of View")
+@export_group("Field of View")
 ## 水平广角（全角，度）。360 = 整圈。
 @export_range(1.0, 360.0, 1.0, "suffix:deg") var fov_degrees: float = 90.0:
 	set(value):
@@ -49,7 +49,7 @@ signal view_updated(visible_targets: Array)
 @export var enabled: bool = true
 
 # ------------------------------------------------------------------ 遮挡
-@export_group("遮挡 / Occlusion")
+@export_group("Occlusion")
 ## 是否做遮挡判定（关掉就是纯扇形检测，穿透一切）。
 @export var use_occlusion: bool = true
 ## 哪些物理层算“不透明障碍物”（默认第 4 层，见 [constant Character.LAYER_OBSTACLE]）。
@@ -62,7 +62,7 @@ signal view_updated(visible_targets: Array)
 @export var los_probe_heights: PackedFloat32Array = PackedFloat32Array([0.25, 0.6, 1.02])
 
 # ------------------------------------------------------------------ 目标
-@export_group("目标 / Targets")
+@export_group("Targets")
 ## 候选角色所在的组，默认就是 [constant Character.GROUP_CHARACTER]。
 @export var candidate_group: StringName = Character.GROUP_CHARACTER
 ## 受击判定的水平采样密度：2 = 四角，3 = 九宫格。
@@ -73,7 +73,7 @@ signal view_updated(visible_targets: Array)
 @export var ignore_downed: bool = false
 
 # ------------------------------------------------------------------ 调试
-@export_group("调试 / Debug")
+@export_group("Debug")
 ## 画出扇形和到每个目标的判定线（绿 = 可见，红 = 被挡住）。只在开发时打开。
 @export var debug_draw: bool = false
 @export var debug_color: Color = Color(0.35, 1.0, 0.5, 1.0)

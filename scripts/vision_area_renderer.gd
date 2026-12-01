@@ -16,7 +16,7 @@ extends Node3D
 ## [br][b]注意[/b]：物理空间只能在物理帧里查询，所以重算走 [method _physics_process]
 ## 并按 [member update_interval] 节流；改完参数想立刻生效用 [method request_update]。
 
-@export_group("接线 / Wiring")
+@export_group("Wiring")
 ## 留空则自动向上找同一棵树里的 [CharacterVision]。
 @export var vision_path: NodePath
 ## 关掉就完全不重算，并把多边形 / 连线 / 贴花一起隐藏
@@ -30,7 +30,7 @@ extends Node3D
 ## 重算间隔（秒）。0 = 每个物理帧都重算。
 @export_range(0.0, 2.0, 0.01) var update_interval: float = 0.08
 
-@export_group("动态多边形 / Polygon")
+@export_group("Polygon")
 ## 扇形里的射线数量，越多边界越平滑。
 @export_range(8, 512, 1) var ray_count: int = 64
 ## 多边形贴在角色脚底所在的地面上（否则贴在视野节点自身的高度上）。
@@ -44,7 +44,7 @@ extends Node3D
 ## 边框是否穿透遮挡显示（方便一眼看出边界被墙切断）。
 @export var border_through_walls: bool = true
 
-@export_group("贴花 / Decal")
+@export_group("Decal")
 @export var decal_enabled: bool = true
 ## 贴花盒子的高度（米），盒底贴地、向上这么高。
 @export var decal_box_height: float = 6.0
@@ -64,7 +64,7 @@ extends Node3D
 @export var decal_flip_x: bool = false
 @export var decal_flip_z: bool = false
 
-@export_group("目标连线 / Target Lines")
+@export_group("Target Lines")
 @export var draw_target_lines: bool = true
 @export var visible_line_color: Color = Color(0.35, 1.0, 0.5, 1.0)
 @export var blocked_line_color: Color = Color(1.0, 0.35, 0.35, 1.0)

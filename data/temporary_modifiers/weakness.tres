@@ -10,8 +10,8 @@ seconds = 8.0
 [resource]
 script = ExtResource("1_temp")
 primary_key = 1
-name = "虚弱"
-description = "固定值负面修正：总是扣 3 点力量；局内临时，8 秒后由结束判定脚本消除"
+name = "Weakness"
+description = "Fixed-value negative modifier: always reduces Strength by 3; in-run temporary, expires after 8 seconds."
 kind = 0
 polarity = 1
 fixed_value = true

@@ -18,7 +18,7 @@ extends Character
 ## enemy.attack_nearest()            # 或者打范围内最近的
 ## [/codeblock]
 
-@export_group("攻击 / Attack")
+@export_group("Attack")
 ## 攻击距离（米，水平面 XZ 距离，不受身高差影响）。
 @export var attack_range: float:
 	get:
@@ -56,7 +56,7 @@ func _ready() -> void:
 	super()
 	_attack = CharacterTraits.add_trait(self, CharacterTraits.TRAIT_ATTACK) as CharacterAttack
 	if _attack == null:
-		push_warning("AttackCharacter: 攻击组件没装上，攻击不会生效。")
+		push_warning("AttackCharacter: Attack component not attached; attacks will not take effect.")
 		return
 	_attack.attack_range = _range
 	_attack.damage = _damage

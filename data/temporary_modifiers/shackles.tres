@@ -10,8 +10,8 @@ seconds = 5.0
 [resource]
 script = ExtResource("1_temp")
 primary_key = 2
-name = "镣铐"
-description = "非固定值负面修正：施加时才收集力量减值（模板里的 -2 只是默认档位）；局内临时，5 秒后消除"
+name = "Shackles"
+description = "Parameterized negative modifier: Strength penalty collected on application (-2 default); in-run temporary, expires after 5 seconds."
 kind = 0
 polarity = 1
 fixed_value = false

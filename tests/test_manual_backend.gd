@@ -1,7 +1,7 @@
 extends Node
 
 func test_manual_motion_pause_stop_and_turn() -> Variant:
-	var scene: Node = load("res://scenes/stance_trial.tscn").instantiate()
+	var scene: Node = load("res://scenes/stance_trial_controller.tscn").instantiate()
 	add_child(scene)
 	await get_tree().physics_frame
 	var controller: Node = scene.get_node("BattleController")
@@ -31,7 +31,7 @@ func test_manual_motion_pause_stop_and_turn() -> Variant:
 	return null if accepted and frozen and moved and facing and clean else "Manual movement/pause/ownership/facing failed."
 
 func test_preview_limits_cancel_and_lock() -> Variant:
-	var scene: Node = load("res://scenes/stance_trial.tscn").instantiate()
+	var scene: Node = load("res://scenes/stance_trial_controller.tscn").instantiate()
 	add_child(scene)
 	await get_tree().physics_frame
 	var controller: Node = scene.get_node("BattleController")

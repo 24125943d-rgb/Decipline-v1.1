@@ -57,7 +57,7 @@ func _ready() -> void:
 ## 槽里挂着的积木（装饰节点一律忽略）。
 func get_slot_block() -> Control:
 	for child: Node in get_children():
-		var block: Control = BlockSyncEngine.as_block(child)
+		var block: Control = UIType.as_block(child)
 		if block != null and not BlockDragDrop.is_drag_source(block):
 			return block
 	return null
@@ -107,7 +107,7 @@ func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 	if not reason.is_empty():
 		if not _rejected:
 			# 只在「刚进入拒绝态」时报一次：_can_drop_data 每帧都会被调，不能刷屏。
-			push_warning("SlotUI(%s): 拒绝落点 -> %s" % [role, reason])
+			push_warning("SlotUI(%s): drop rejected -> %s" % [role, reason])
 		return _set_rejected(true)
 	return _set_rejected(false, true)
 
@@ -117,9 +117,9 @@ func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 func rejection_reason(model: AST_Node) -> String:
 	var kind: StringName = AST_BlockSchema.kind_of(model)
 	if not accepted_kinds.is_empty() and not accepted_kinds.has(kind):
-		return "本槽位只接受 %s，收到 %s" % [str(accepted_kinds), kind]
+		return "Slot only accepts %s, got %s" % [str(accepted_kinds), kind]
 	if boolean_required and not AST_TypeInference.is_boolean_result(model):
-		return "本槽位要求布尔结果，实际是 %s" % AST_TypeInference.describe(
+		return "Slot requires Boolean result, got %s" % AST_TypeInference.describe(
 			AST_TypeInference.result_type(model))
 	return ""
 
@@ -172,11 +172,11 @@ func _notification(what: int) -> void:
 static func create(p_role: StringName) -> Control:
 	var scene: PackedScene = load(TEMPLATE) as PackedScene
 	if scene == null:
-		push_error("SlotUI: 占位模板加载失败 %s" % TEMPLATE)
+		push_error("SlotUI: failed to load placeholder template %s" % TEMPLATE)
 		return null
 	var slot: Control = scene.instantiate() as Control
 	if not UIType.matches(slot, UIType.SLOT):
-		push_error("SlotUI: 模板 %s 的根节点不是 SlotUI。" % TEMPLATE)
+		push_error("SlotUI: root node of template %s is not a SlotUI." % TEMPLATE)
 		return null
 	slot.role = p_role
 	# 类型规则来自 Core，视图不重复判断
@@ -193,7 +193,7 @@ static func ensure_in(container: Node, p_role: StringName) -> Control:
 	for child: Node in container.get_children():
 		if UIType.matches(child, UIType.SLOT):
 			return child as Control
-		if BlockSyncEngine.as_block(child) != null:
+		if UIType.as_block(child) != null:
 			return null  # 槽里已经有积木，不需要占位
 	var slot: Control = create(p_role)
 	if slot != null:

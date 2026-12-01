@@ -10,8 +10,8 @@ steps = 3
 [resource]
 script = ExtResource("1_temp")
 primary_key = 4
-name = "鼓舞"
-description = "固定值正面修正：感知 +2、魅力 +1；局外临时，按回合 / 步数计时（3 步）"
+name = "Inspired"
+description = "Fixed-value positive modifier: Wisdom +2, Charisma +1; out-of-run temporary, counted in turns/steps (3 steps)."
 kind = 2
 polarity = 0
 fixed_value = true

@@ -62,7 +62,7 @@ static func add_trait(character: Character, trait_name: StringName) -> Node:
 	var scene: PackedScene = load(String(TRAIT_SCENES[trait_name])) as PackedScene
 	if scene == null:
 		push_warning(
-			"CharacterTraits: 能力 '%s' 的组件场景加载失败：%s" % [trait_name, TRAIT_SCENES[trait_name]]
+			"CharacterTraits: failed to load component scene for trait '%s': %s" % [trait_name, TRAIT_SCENES[trait_name]]
 		)
 		return null
 	var component: Node = scene.instantiate()

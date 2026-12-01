@@ -63,8 +63,17 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_stop_all_behaviour()
 	_disconnect_signals()
 	_unfreeze_all()
+	result = null
+	request = null
+	rng = null
+	allies.clear()
+	enemies.clear()
+	_queue.clear()
+	_resume_deciplines.clear()
+	_resume_brains.clear()
 
 
 func _process(delta: float) -> void:
@@ -128,12 +137,20 @@ func start() -> bool:
 		enemies.clear()
 		return false
 	for fighter: Character in allies + enemies:
-		fighter.downed.connect(_on_fighter_downed)
+		fighter.downed.connect(_on_fighter_downed.bind(fighter))
+		fighter.hit_received.connect(_on_fighter_hit_received.bind(fighter))
 	elapsed = 0.0
 	state = State.RUNNING
 	set_process(true)
 	print("BattleManager: started, allies=%d enemies=%d" % [allies.size(), enemies.size()])
 	battle_started.emit()
+	# Start the compiled, linked ally programs before enemy brains so both teams
+	# enter the same running lifecycle. A missing/invalid program is logged clearly.
+	for ally: Character in allies:
+		var discipline := ally.get_node_or_null("Decipline") as CharacterDecipline
+		if discipline != null and not discipline.is_running() and not discipline.block_lab_path.is_empty():
+			if not discipline.start():
+				push_warning("BattleManager: allied program did not start for %s: %s" % [ally.name, discipline.last_problems])
 	if enemy_ai:
 		_start_enemy_brains()
 	_check_end()
@@ -172,9 +189,10 @@ func pause() -> bool:
 		if not is_instance_valid(fighter):
 			continue
 		var decipline := fighter.get_node_or_null("Decipline") as CharacterDecipline
-		if decipline != null and decipline.is_running():
+		if decipline != null and not decipline.block_lab_path.is_empty():
 			_resume_deciplines.append(decipline)
-			decipline.stop()
+			if decipline.is_running():
+				decipline.stop()
 		var brain := fighter.get_node_or_null("EnemyBrain") as EnemyBrain
 		if brain != null and brain.is_running():
 			_resume_brains.append(brain)
@@ -302,6 +320,12 @@ func _run_resume() -> void:
 	if state != State.RESUMING: # freed or ended while executing
 		return
 	_unfreeze_all()
+	for fighter: Character in allies + enemies:
+		if not is_instance_valid(fighter):
+			continue
+		var vision := fighter.get_node_or_null("Vision") as CharacterVision
+		if vision != null:
+			vision.request_update()
 	state = State.RUNNING
 	set_process(true)
 	_check_end() # an adjustment may have decided the fight
@@ -393,13 +417,21 @@ func _collect_fighters() -> void:
 	var root: Node = null
 	if not fighters_root_path.is_empty():
 		root = get_node_or_null(fighters_root_path)
-	elif owner != null:
-		root = owner
 	else:
-		root = get_parent()
+		# Runtime-added fighters have owner == null. Scan the live scene tree, not
+		# the scene-owner metadata, so BattleEntry.add_child() characters are found.
+		var live_scene: Node = get_tree().current_scene
+		if live_scene != null:
+			root = live_scene
+		else:
+			root = get_parent()
 	if root == null:
+		push_error("BattleManager: fighter scan root is null")
 		return
 	_collect_from(root)
+	print("[BattleManager] fighter scan root=%s -> allies=%d enemies=%d" % [root.get_path(), allies.size(), enemies.size()])
+	if allies.is_empty() or enemies.is_empty():
+		push_warning("[BattleManager] fighter collection empty: allies=%d enemies=%d" % [allies.size(), enemies.size()])
 
 
 func _collect_from(node: Node) -> void:
@@ -437,7 +469,15 @@ func _start_enemy_brains() -> void:
 		brain.start()
 
 
-func _on_fighter_downed() -> void:
+func _on_fighter_hit_received(damage: int, _sanity_damage: int, source: Node, target: Character) -> void:
+	var source_name: String = str(source.name) if is_instance_valid(source) else "unknown"
+	if target != null:
+		print("[BattleDamage] %s hit %s for %d HP -> %d/%d" % [source_name, target.name, damage, target.hp, target.max_hp])
+
+func _on_fighter_downed(fighter: Character) -> void:
+	if is_instance_valid(fighter):
+		fighter.visible = false
+	print("[BattleManager] downed signal: %s" % fighter.name if is_instance_valid(fighter) else "[BattleManager] downed signal: invalid fighter")
 	_check_end()
 
 
@@ -446,10 +486,22 @@ func _check_end() -> void:
 		return
 	var allies_down: bool = _all_downed(allies)
 	var enemies_down: bool = _all_downed(enemies)
-	if allies_down:
-		_finish(BattleResult.Outcome.DEFEAT) # also covers a simultaneous wipe-out
+	print("[BattleCheck] allies_down=%s enemies_down=%s allies=%s enemies=%s" % [allies_down, enemies_down, _hp_summary(allies), _hp_summary(enemies)])
+	if allies_down and enemies_down:
+		print("[BattleManager] simultaneous wipe-out -> DRAW")
+		_finish(BattleResult.Outcome.DRAW)
+	elif allies_down:
+		_finish(BattleResult.Outcome.DEFEAT)
 	elif enemies_down:
 		_finish(BattleResult.Outcome.VICTORY)
+
+
+func _hp_summary(group: Array[Character]) -> String:
+	var entries: PackedStringArray = []
+	for fighter: Character in group:
+		if is_instance_valid(fighter):
+			entries.append("%s=%d/%d" % [fighter.name, fighter.hp, fighter.max_hp])
+	return ", ".join(entries)
 
 
 func _all_downed(group: Array[Character]) -> bool:
@@ -500,8 +552,14 @@ func _stop_all_behaviour() -> void:
 
 func _disconnect_signals() -> void:
 	for fighter: Character in allies + enemies:
-		if is_instance_valid(fighter) and fighter.downed.is_connected(_on_fighter_downed):
-			fighter.downed.disconnect(_on_fighter_downed)
+		if not is_instance_valid(fighter):
+			continue
+		var downed_callable: Callable = _on_fighter_downed.bind(fighter)
+		if fighter.downed.is_connected(downed_callable):
+			fighter.downed.disconnect(downed_callable)
+		var hit_callable: Callable = _on_fighter_hit_received.bind(fighter)
+		if fighter.hit_received.is_connected(hit_callable):
+			fighter.hit_received.disconnect(hit_callable)
 
 
 func _build_result(outcome: BattleResult.Outcome) -> BattleResult:

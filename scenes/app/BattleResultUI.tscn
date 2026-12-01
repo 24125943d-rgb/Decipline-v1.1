@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://corffn3tixxds"]
+
+[ext_resource type="Script" uid="uid://bsjdbihufyjsx" path="res://scenes/app/battle_result_ui.gd" id="1_oqpv2"]
+[ext_resource type="Theme" uid="uid://0f0g5r2hq84n" path="res://ui_theme/SciFiStyle.tres" id="2_n32nn"]
+
+[node name="BattleResultUI" type="Control" unique_id=452193110]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_oqpv2")
+
+[node name="BackgroundColor" type="ColorRect" parent="." unique_id=1400421221]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.043999996, 0.1, 0.78431374)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1973882177]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=644837471]
+custom_minimum_size = Vector2(0, 250)
+layout_mode = 2
+theme = ExtResource("2_n32nn")
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer" unique_id=134474469]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer" unique_id=6869279]
+layout_mode = 2
+
+[node name="ResultTitle" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=2069752146]
+layout_mode = 2
+theme_override_font_sizes/font_size = 80
+text = "VICTORY"
+horizontal_alignment = 1
+
+[node name="TimeLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=2096676507]
+layout_mode = 2
+text = "Time: 0.0s"
+horizontal_alignment = 1
+
+[node name="SurvivorList" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=425664576]
+layout_mode = 2
+
+[node name="BtnReturn" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1107158623]
+layout_mode = 2
+text = "Continue Adventure!"
+
+[connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/BtnReturn" to="." method="_on_btn_return_pressed"]

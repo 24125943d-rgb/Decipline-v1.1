@@ -9,8 +9,8 @@ script = ExtResource("2_downed")
 [resource]
 script = ExtResource("1_temp")
 primary_key = 5
-name = "祝福"
-description = "固定值正面修正：感知 +1、魅力 +2；局外临时，判定脚本在角色倒地时消除"
+name = "Blessing"
+description = "Fixed-value positive modifier: Wisdom +1, Charisma +2; out-of-run temporary, expires when the character is downed."
 kind = 2
 polarity = 0
 fixed_value = true

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/home/definitions/character_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mouse_guard"
+display_name = "Mouse Guard"
+description = "High HP and armored; suited for frontline tanking."
+icon = "🐹"
+stance = 1
+max_hp = 14
+stats = {
+"armor": 1,
+"attack": 3,
+"speed": 3.0
+}
+scene_path = "res://scenes/attribute_character.tscn"
+production_cost = {
+"crystal": 2,
+"gold": 35
+}
+facility_id = &"character_nest"
+required_facility_level = 2
+tags = PackedStringArray("frontline", "tank")

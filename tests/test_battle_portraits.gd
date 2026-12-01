@@ -1,7 +1,7 @@
 extends Node
 
 func test_portrait_selection_and_gate() -> Variant:
-	var scene: Node = load("res://scenes/stance_trial.tscn").instantiate()
+	var scene: Node = load("res://scenes/stance_trial_controller.tscn").instantiate()
 	add_child(scene)
 	await get_tree().process_frame
 	await get_tree().process_frame

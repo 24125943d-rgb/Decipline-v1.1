@@ -21,7 +21,7 @@ enum Polarity {
 	NEGATIVE, ## 负面：debuff
 }
 
-@export_group("主键与名称")
+@export_group("Primary Key & Name")
 ## 主键：在临时修正表里的索引，必须 >= 0 且表内唯一。
 @export var primary_key: int = -1
 ## 候选键：唯一的字符串名称（例："虚弱"）。实例化后也会成为修正的来源 id 与显示名。
@@ -29,7 +29,7 @@ enum Polarity {
 ## 说明，给策划和 UI 看，不参与结算。
 @export var description: String = ""
 
-@export_group("种类")
+@export_group("Kind")
 ## 修正的种类：只能是前三种之一。局外永久是“直接写变量本体”的改动，不属于临时修正表。
 @export var kind: AttributeModifier.Kind = AttributeModifier.Kind.IN_RUN_TEMPORARY
 ## 正面还是负面。
@@ -38,7 +38,7 @@ enum Polarity {
 ## false = 施加时才收集参数（"镣铐"的减值由调用方传进来），下面六个增减当默认档位用。
 @export var fixed_value: bool = true
 
-@export_group("修正值")
+@export_group("Deltas")
 ## 力量增减（非固定值修正时作为默认档位）。
 @export var strength: int = 0
 ## 敏捷增减。
@@ -52,7 +52,7 @@ enum Polarity {
 ## 魅力增减。
 @export var charisma: int = 0
 
-@export_group("结束判定（临时修正必填）")
+@export_group("Expiry")
 ## 结束判定脚本：一个继承 [ModifierExpiry] 的资源实例——在检视器里选一个脚本，
 ## 参数就配在它自己身上（例如 seconds = 8.0 / steps = 3）。
 ## [br]表里[b]没有“持续时间”这个字段[/b]：时间怎么写、按秒还是按回合 / 步数算，

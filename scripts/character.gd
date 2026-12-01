@@ -48,7 +48,7 @@ const LAYER_HITBOX: int = 1 << 2 ## 攻击判定
 const LAYER_OBSTACLE: int = 1 << 3 ## 会挡住视野的不透明障碍物（墙、箱子…）
 
 # ------------------------------------------------------------------ 导出属性
-@export_group("属性 / Stats")
+@export_group("Stats")
 ## Base stance, not a trait or attribute modifier. Integer assignments saturate
 ## via clampi(value, -1, 1): below -1 -> -1, above 1 -> 1.
 ## For distinct valid characters, stance product -1 = enemy, 1 = friendly,
@@ -105,7 +105,7 @@ func is_neutral(other: Character) -> bool:
 	set(value):
 		_apply_sanity(value)
 
-@export_group("倒地 / 复活")
+@export_group("Downed / Revive")
 ## 倒地后是否仍会被打（倒地追击用）。
 @export var damageable_when_downed: bool = false
 ## [method revive] 不传参时恢复的 HP；<= 0 表示回满。
@@ -113,7 +113,7 @@ func is_neutral(other: Character) -> bool:
 ## 受击后的无敌时间（秒），0 表示没有无敌帧。
 @export var invulnerability_time: float = 0.0
 
-@export_group("身体 / Body")
+@export_group("Body")
 ## 角色当前高度（米）：脚底到头顶。蹲下 / 变身时改这个值，身体碰撞体会跟着变，
 ## 视野的遮挡高度判定也用它（见 [CharacterVision]）。
 @export var height: float = 1.8:
@@ -121,13 +121,13 @@ func is_neutral(other: Character) -> bool:
 		height = maxf(value, 0.05)
 		_apply_body_height()
 
-@export_group("外观 / Appearance")
+@export_group("Appearance")
 ## 从 Blender 导出的 .glb / .gltf（导入后是一个 PackedScene）。留空则显示占位球体。
 @export var appearance_model: PackedScene
 ## 可选：显式指定用哪个 AnimationPlayer。留空则优先用模型自带的，其次用场景里的。
 @export var animation_player_path: NodePath
 
-@export_group("受击判定 / Hurtbox")
+@export_group("Hurtbox")
 ## 受击判定节点路径。
 @export var hurtbox_path: NodePath = ^"Hurtbox"
 ## 初始化时把受击判定移到外观包围盒中心（换成别的模型后不会跑偏）。
@@ -431,8 +431,23 @@ func _setup_appearance() -> void:
 
 	if _placeholder != null:
 		_placeholder.visible = model_instance == null
+	_apply_stance_tint()
 
+var _stance_tint_material: StandardMaterial3D = null
 
+func _apply_stance_tint() -> void:
+	if model_instance == null or stance != 1:
+		return
+	if _stance_tint_material == null:
+		_stance_tint_material = StandardMaterial3D.new()
+		_stance_tint_material.albedo_color = Color.WHITE
+	for node: Node in model_instance.find_children("*", "MeshInstance3D", true, false):
+		var mesh_inst: MeshInstance3D = node as MeshInstance3D
+		if mesh_inst == null or mesh_inst.mesh == null:
+			continue
+		for surface_idx: int in mesh_inst.mesh.get_surface_count():
+			mesh_inst.set_surface_override_material(surface_idx, _stance_tint_material)
+			
 func _setup_hurtbox() -> void:
 	hurtbox = get_node_or_null(hurtbox_path) as Area3D
 	if hurtbox == null:

@@ -64,7 +64,7 @@ const ATTR_WIS: int = Attribute.WIS
 const ATTR_CHM: int = Attribute.CHM
 
 # ------------------------------------------------------------------ 变量本体
-@export_group("属性本体 / Base Values")
+@export_group("Base Values")
 ## 变量本体：力量。只有“局外永久改动”会直接写这里。
 @export var strength: int:
 	get:

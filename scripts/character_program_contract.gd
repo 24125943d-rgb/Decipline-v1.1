@@ -34,9 +34,11 @@ func generate_strict(root: AST_Node, host: Node = null) -> String:
 			problems.append_array(binding_errors)
 	if not problems.is_empty():
 		return ""
-	var compiler: ASTCompiler = ASTCompiler.new()
-	var source: String = compiler.generate_gdscript(mapped)
-	if not compiler.problems.is_empty():
+	var compiler_script: GDScript = load("res://BlockSystem/Logic/ASTCompiler.gd") as GDScript
+	var compiler: RefCounted = compiler_script.new() as RefCounted
+	var source: String = str(compiler.call("generate_gdscript", mapped))
+	var compiler_problems: PackedStringArray = compiler.get("problems")
+	if not compiler_problems.is_empty():
 		problems.append("root: Compiler rejected the validated program.")
 		return ""
 	# Strict runners guard every execution boundary, including resumption after Chase.

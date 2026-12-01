@@ -4,7 +4,7 @@ extends RefCounted
 ## Holds no node references and never touches home-base data: whoever receives it
 ## (adventure flow, home base, UI) decides what to do with it.
 
-enum Outcome { NONE, VICTORY, DEFEAT, TIMEOUT }
+enum Outcome { NONE, VICTORY, DEFEAT, TIMEOUT, DRAW }
 
 var outcome: Outcome = Outcome.NONE
 var battle_id: StringName = &""

@@ -94,7 +94,7 @@ func generate_gdscript(ast_root: AST_Node) -> String:
 	_loop_index = 0
 
 	if ast_root == null:
-		problems.append("AST 根节点为 null，生成的是空程序。")
+		problems.append("AST root is null; generated an empty program.")
 
 	_line("# 由 res://BlockSystem/Logic/ASTCompiler.gd 生成 —— 请勿手改。", 0)
 	_line("# 探针模式：%s" % _mode_name(), 0)
@@ -172,11 +172,11 @@ func compile_and_run(ast_root: AST_Node, target_node: Node, on_trace: Callable =
 	var source: String = generate_gdscript(ast_root)
 	var script: GDScript = compile(source)
 	if script == null:
-		problems.append("生成的源码没通过 GDScript 编译，请看输出面板的报错。")
+		problems.append("Generated source failed GDScript compilation; check Output panel for details.")
 		return null
 	var runner: Object = script.new()
 	if runner == null:
-		problems.append("GDScript.new() 失败：生成的脚本无法实例化。")
+		problems.append("GDScript.new() failed: generated script could not be instantiated.")
 		return null
 	runner.set(&"target", target_node)
 	runner.set(&"max_iterations", max_iterations)
@@ -246,7 +246,7 @@ static func _block_at(parent: Node, wanted: int) -> Control:
 
 # ------------------------------------------------------------------ 内部：生成
 func _mode_name() -> String:
-	return "AWAIT（await target.trace）" if trace_mode == TraceMode.AWAIT else "SIGNAL（trace_block.emit）"
+	return "AWAIT (await target.trace)" if trace_mode == TraceMode.AWAIT else "SIGNAL (trace_block.emit)"
 
 
 ## 探针用的 id：优先用节点自己的 [member AST_Node.uuid]，没有就退回结构路径。
@@ -266,7 +266,7 @@ func _emit_node(model: AST_Node, block_id: String, depth: int) -> void:
 	elif model is AST_Expression:
 		_emit_expression(model as AST_Expression, block_id, depth)
 	else:
-		problems.append("未知节点种类（%s）：已跳过。" % AST_BlockSchema.kind_of(model))
+		problems.append("Unknown node kind (%s): skipped." % AST_BlockSchema.kind_of(model))
 		_line("pass  # 未知节点", depth)
 
 
@@ -416,7 +416,7 @@ func _emit_expression_line(block_id: String, code: String, depth: int) -> String
 
 
 func _emit_problem_operator(operator: String, block_id: String) -> void:
-	problems.append("节点 %s 使用了未知运算符 '%s'，该处按 null 处理。" % [block_id, operator])
+	problems.append("Node %s uses unknown operator '%s'; treated as null." % [block_id, operator])
 
 
 ## 叶子操作数的 GDScript 代码。
@@ -438,7 +438,7 @@ func _gd_literal(value: Variant) -> String:
 		TYPE_ARRAY, TYPE_DICTIONARY:
 			return var_to_str(value)
 		_:
-			problems.append("字面量 %s（类型 %s）无法转成 GDScript 字面量，按 null 处理。" % [
+			problems.append("Literal %s (type %s) cannot be converted to GDScript literal; treated as null." % [
 				str(value), type_string(typeof(value)),
 			])
 			return "null"
