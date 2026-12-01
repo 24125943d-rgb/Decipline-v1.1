@@ -216,6 +216,33 @@ func test_turn_adjustment_executes_on_resume() -> Variant:
 	return null
 
 
+func test_turn_then_move_forward_follows_new_facing() -> Variant:
+	var b: Dictionary = _build(1, 1)
+	var manager: BattleManager = b.manager
+	var ally: Character = b.allies[0]
+	var mov := CharacterMovement.new()
+	mov.name = "Movement"
+	mov.speed = 12.0
+	ally.add_child(mov)
+	ally.position = Vector3.ZERO
+	ally.rotation = Vector3.ZERO # facing -Z
+	manager.start()
+	manager.pause()
+	# Queue a 90-degree left turn (+Y rotation makes forward point to -X), then a forward move
+	if not manager.queue_turn(ally, 90.0).ok:
+		return "queue_turn failed"
+	if not manager.has_method("queue_move_forward") or not bool(manager.call("queue_move_forward", ally, 2.0).get("ok", false)):
+		return "queue_move_forward missing or failed"
+	manager.resume()
+	for _i: int in 45:
+		if manager.state == BattleManager.State.RUNNING:
+			break
+		await get_tree().physics_frame
+	if ally.global_position.x > -1.2 or absf(ally.global_position.z) > 0.4:
+		return "Expected Turn(90) + Move(2m) to displace along -X (new facing), got %s" % str(ally.global_position)
+	return null
+
+
 # ------------------------------------------------------------------ BattleRequest
 
 func test_request_modifiers_and_result_id() -> Variant:

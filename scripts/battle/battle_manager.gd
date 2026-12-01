@@ -95,7 +95,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_M:
 			var unit: Character = _first_ally()
 			if unit != null:
-				print("queue_move: ", queue_move(unit, -unit.global_transform.basis.z, 2.0))
+				print("queue_move: ", queue_move_forward(unit, 2.0))
 		KEY_G:
 			print("queue_attack: ", queue_attack(_first_ally(), _first_living(enemies)))
 		KEY_U:
@@ -238,7 +238,21 @@ func queue_move(unit: Character, direction: Vector3, distance: float) -> Diction
 		return _fail("bad_direction")
 	if distance <= 0.0 or distance > max_move_distance:
 		return _fail("bad_distance")
-	return _push({"kind": "move", "unit": unit, "direction": flat.normalized(), "distance": distance})
+	return _push({"kind": "move", "unit": unit, "direction": flat.normalized(), "distance": distance, "use_current_forward": false})
+
+
+## Queues a forward move that evaluates the unit's live facing at execution time
+## (so queuing Turn + Move moves along the new turned heading rather than the pre-turn heading).
+func queue_move_forward(unit: Character, distance: float) -> Dictionary:
+	var check: Dictionary = _check_queueable(unit)
+	if not check.ok:
+		return check
+	if unit.get_node_or_null("Movement") as CharacterMovement == null:
+		return _fail("no_movement")
+	if distance <= 0.0 or distance > max_move_distance:
+		return _fail("bad_distance")
+	var fallback := Vector3(-unit.global_transform.basis.z.x, 0.0, -unit.global_transform.basis.z.z).normalized()
+	return _push({"kind": "move", "unit": unit, "direction": fallback, "distance": distance, "use_current_forward": true})
 
 
 ## "Trigger an action directly": the unit faces the target and attacks it once.
@@ -349,7 +363,12 @@ func _execute(item: Dictionary) -> bool:
 			unit.rotate_y(deg_to_rad(item.yaw_degrees))
 			return true
 		"move":
-			return await _execute_move(unit, item.direction, item.distance)
+			var dir: Vector3 = item.direction
+			if bool(item.get("use_current_forward", false)) and is_instance_valid(unit):
+				var live_fwd := Vector3(-unit.global_transform.basis.z.x, 0.0, -unit.global_transform.basis.z.z)
+				if not live_fwd.is_zero_approx():
+					dir = live_fwd.normalized()
+			return await _execute_move(unit, dir, item.distance)
 		"attack":
 			var attack_component := unit.get_node_or_null("Attack") as CharacterAttack
 			var target: Character = item.target

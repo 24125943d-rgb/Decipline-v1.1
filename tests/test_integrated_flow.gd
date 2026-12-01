@@ -117,3 +117,53 @@ func test_home_depart_to_placeholder_run_to_battle_entry_and_result() -> Variant
 	if manager.result == null or not manager.result.is_victory():
 		return "Expected VICTORY after enemy downed"
 	return null
+
+
+func test_battle_entry_formations_vary_spawn_positions() -> Variant:
+	var battle_scene: PackedScene = load("res://scenes/stance_trial.tscn") as PackedScene
+	var root_a: Node = battle_scene.instantiate()
+	if root_a.get_node_or_null("DebugBattleLauncher") != null:
+		root_a.get_node("DebugBattleLauncher").set("autostart", false)
+	add_child(root_a)
+	_spawned.append(root_a)
+
+	var root_b: Node = battle_scene.instantiate()
+	if root_b.get_node_or_null("DebugBattleLauncher") != null:
+		root_b.get_node("DebugBattleLauncher").set("autostart", false)
+	add_child(root_b)
+	_spawned.append(root_b)
+	await get_tree().process_frame
+
+	var entry_a := BattleEntry.new()
+	var info_a: Dictionary = {
+		"battle_id": &"form_standard",
+		"formation": "standard",
+		"time_limit_seconds": 0.0,
+		"adjustment_budget": 3,
+		"ally_mod": {"hp_mult": 1.0, "dmg_mult": 1.0},
+		"enemy_mod": {"hp_mult": 1.0, "dmg_mult": 1.0},
+		"team_allies": [{"prefab": "res://scenes/attribute_character.tscn", "ast_json": "", "max_hp": 50}],
+		"team_enemies": [{"prefab": "res://scenes/attribute_character.tscn", "ast_json": "", "max_hp": 50}],
+	}
+	var entry_b := BattleEntry.new()
+	var info_b: Dictionary = {
+		"battle_id": &"form_flank",
+		"formation": "flank_obstacle",
+		"time_limit_seconds": 0.0,
+		"adjustment_budget": 3,
+		"ally_mod": {"hp_mult": 1.0, "dmg_mult": 1.0},
+		"enemy_mod": {"hp_mult": 1.0, "dmg_mult": 1.0},
+		"team_allies": [{"prefab": "res://scenes/attribute_character.tscn", "ast_json": "", "max_hp": 50}],
+		"team_enemies": [{"prefab": "res://scenes/attribute_character.tscn", "ast_json": "", "max_hp": 50}],
+	}
+	if not entry_a.setup(root_a, info_a) or not entry_b.setup(root_b, info_b):
+		return "BattleEntry.setup failed for formation comparison"
+	var ally_a: Character = root_a.get_node_or_null("CharacterA") as Character
+	var ally_b: Character = root_b.get_node_or_null("CharacterA") as Character
+	var enemy_a: Character = root_a.get_node_or_null("CharacterD") as Character
+	var enemy_b: Character = root_b.get_node_or_null("CharacterD") as Character
+	if ally_a == null or ally_b == null or enemy_a == null or enemy_b == null:
+		return "Spawned fighters missing"
+	if ally_a.position.distance_to(ally_b.position) < 1.0 or enemy_a.position.distance_to(enemy_b.position) < 1.0:
+		return "Expected distinct spawn positions across formations, got ally %s vs %s" % [str(ally_a.position), str(ally_b.position)]
+	return null

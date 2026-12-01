@@ -106,10 +106,10 @@ func _build_hud() -> void:
 	roster_panel.anchor_right = 1.0
 	roster_panel.anchor_bottom = 1.0
 	roster_panel.offset_left = -390.0
-	roster_panel.offset_top = -258.0
-	roster_panel.offset_right = -108.0
+	roster_panel.offset_top = -286.0
+	roster_panel.offset_right = -96.0
 	roster_panel.offset_bottom = -18.0
-	roster_panel.custom_minimum_size = Vector2(282.0, 228.0)
+	roster_panel.custom_minimum_size = Vector2(294.0, 268.0)
 	roster_panel.theme = HUD_THEME
 	add_child(roster_panel)
 	var roster_column := VBoxContainer.new()
@@ -178,8 +178,9 @@ func _make_portrait_card(fighter: Character, selectable: bool) -> Button:
 		button.pressed.connect(_select_fighter.bind(fighter))
 	_add_mouse_thumbnail(button)
 	var caption := Label.new()
-	caption.position = Vector2(1.0, 62.0)
-	caption.size = Vector2(82.0, 34.0)
+	caption.position = Vector2(1.0, 56.0)
+	caption.size = Vector2(82.0, 40.0)
+	caption.add_theme_font_size_override("font_size", 14)
 	caption.text = fighter.name.replace("Character", "Unit ")
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -246,8 +247,7 @@ func _queue_move() -> void:
 	if not _selected_is_valid():
 		_set_feedback("Select a living allied unit first")
 		return
-	var forward: Vector3 = -selected_ally.global_transform.basis.z
-	var response: Dictionary = manager.queue_move(selected_ally, forward, 2.0)
+	var response: Dictionary = manager.queue_move_forward(selected_ally, 2.0)
 	_show_queue_response("Move", response)
 
 

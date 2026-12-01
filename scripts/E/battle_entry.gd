@@ -43,7 +43,8 @@ func setup(root_node: Node, battle_info: Dictionary, finish_cb: Callable = Calla
 	_cleanup_spawned()
 	print("[BattleEntry] spawn request allies=%d enemies=%d" % [battle_info.team_allies.size(), battle_info.team_enemies.size()])
 	status_changed.emit("Spawning Allies %d / Enemies %d" % [battle_info.team_allies.size(), battle_info.team_enemies.size()])
-	if not _spawn_team(battle_info.team_allies, true) or not _spawn_team(battle_info.team_enemies, false):
+	var formation := str(battle_info.get("formation", "standard")).strip_edges()
+	if not _spawn_team(battle_info.team_allies, true, formation) or not _spawn_team(battle_info.team_enemies, false, formation):
 		_cleanup_spawned()
 		return false
 	var request := BattleRequest.new()
@@ -75,7 +76,7 @@ func setup(root_node: Node, battle_info: Dictionary, finish_cb: Callable = Calla
 	return true
 
 
-func _spawn_team(team_data: Array, is_ally: bool) -> bool:
+func _spawn_team(team_data: Array, is_ally: bool, formation: String = "standard") -> bool:
 	for i in team_data.size():
 		var member: Variant = team_data[i]
 		if not member is Dictionary:
@@ -96,9 +97,9 @@ func _spawn_team(team_data: Array, is_ally: bool) -> bool:
 		fighter.stance = 1 if is_ally else -1
 		var labels: Array = ["A", "B", "C"] if is_ally else ["D", "E", "F", "G"]
 		fighter.name = "Character%s" % labels[i]
-		fighter.position = Vector3((i - (team_data.size() - 1) * 0.5) * 2.8, 0.9, 10.0 if is_ally else -10.0)
-		# Enemy vision and movement use the Character forward (-Z); face the allied spawn.
-		fighter.rotation.y = 0.0 if is_ally else PI
+		var pose: Dictionary = _resolve_spawn_pose(member, i, team_data.size(), is_ally, formation)
+		fighter.position = pose["position"] as Vector3
+		fighter.rotation.y = float(pose["yaw"])
 		fighter.max_hp = max(1, int(member.get("max_hp", fighter.max_hp)))
 		fighter.hp = fighter.max_hp
 		_root.add_child(fighter)
@@ -120,6 +121,39 @@ func _spawn_team(team_data: Array, is_ally: bool) -> bool:
 				return false
 			_ally_asts[fighter] = ast
 	return true
+
+
+func _resolve_spawn_pose(member: Dictionary, i: int, count: int, is_ally: bool, formation: String) -> Dictionary:
+	if member.get("spawn_pos", null) is Vector3:
+		return {
+			"position": member["spawn_pos"] as Vector3,
+			"yaw": float(member.get("spawn_yaw", 0.0 if is_ally else PI)),
+		}
+	var spread: float = (float(i) - float(count - 1) * 0.5) * 2.6
+	match formation:
+		"flank_obstacle":
+			if is_ally:
+				return {"position": Vector3(-5.2 + float(i) * 2.3, 0.9, 7.8), "yaw": deg_to_rad(-15.0)}
+			return {"position": Vector3(-1.8 + float(i) * 2.3, 0.9, -7.2), "yaw": deg_to_rad(165.0)}
+		"diagonal_ambush":
+			if is_ally:
+				return {"position": Vector3(4.8 - float(i) * 2.2, 0.9, 8.2 + float(i) * 0.8), "yaw": deg_to_rad(20.0)}
+			return {"position": Vector3(-4.2 + float(i) * 2.2, 0.9, -7.5 - float(i) * 0.8), "yaw": deg_to_rad(-160.0)}
+		"pincer_elite":
+			if is_ally:
+				return {"position": Vector3(spread * 0.85, 0.9, 6.8), "yaw": 0.0}
+			var side_x: float = -4.5 if (i % 2 == 0) else 5.2
+			var row_z: float = -7.0 - floorf(float(i) / 2.0) * 2.4
+			return {"position": Vector3(side_x, 0.9, row_z), "yaw": PI}
+		"boss_citadel":
+			if is_ally:
+				return {"position": Vector3(-3.5 + float(i) * 2.5, 0.9, 9.2), "yaw": 0.0}
+			return {"position": Vector3(spread * 1.1, 0.9, -8.5 - float(i % 2) * 1.6), "yaw": PI}
+		_:
+			return {
+				"position": Vector3((float(i) - float(count - 1) * 0.5) * 2.8, 0.9, 10.0 if is_ally else -10.0),
+				"yaw": 0.0 if is_ally else PI,
+			}
 
 
 func _attach_battle_components(fighter: Character, member: Dictionary = {}, is_ally: bool = true) -> void:
