@@ -1,51 +1,150 @@
-# Decipline v1.1
+# 🐭 DECIPLINE v1.1
 
-基于 **Godot 4.7.2** 的角色行为与可视化积木编程实验项目。通过组合角色能力、编辑积木程序，让角色读取环境信息并执行攻击、追逐等指令。
+**Programming Autonomous Mouse Squads in a Tactical-Pause 3D Roguelike**
 
-## 项目构成
+*COMP4122 Game Development Project · Department of Computing, The Hong Kong Polytechnic University · Built with Godot 4.7.2*
 
-- **角色与属性**：基础角色、外观与碰撞体、生命/精神状态，以及属性和临时修正表。立场取 `-1 / 0 / 1`，双方乘积决定敌对、友方或中立关系。
-- **能力组件**：移动、攻击、视野与 Decipline 分开装配。攻击包含冷却与状态检查；追逐支持取消、超时和受阻退出，目前采用直线移动，不提供自动寻路。
-- **范围与接触**：可复用的圆形、扇形、矩形范围资源及可视化。几何包含与视线遮挡分离；`attach` 判定实体碰撞体是否接触或邻接。
-- **BlockSystem**：包含 AST 数据结构、积木 UI、拖放插槽、序列化和编译器，支持条件、循环、嵌套表达式及对象参数。
-- **角色程序接口**：通过统一接口定义检查 `Enemy.visible.closest`、`Attack-range`、`Attack`、`Chase` 等查询与指令。Decipline 将积木编译为独立执行器，通过角色宿主下达指令，**不替换角色本身的脚本**。
-- **自动化测试**：覆盖属性、视野、范围、战斗、积木往返、编译及执行生命周期。最近一次完整回归为 **236 项通过、0 项失败**；自动化结果不代表所有交互都已完成实玩验收。
+---
 
-## 目录
+> [!IMPORTANT]
+> ### 🎮 Playable Windows Executable (`Decipline.exe`) — Direct Download & Launch
+>
+> **No Godot installation required.** The ready-to-play standalone Windows 64-bit build is published on this repository's **GitHub Releases (`v1.1`)**:
+>
+> - **One-Click Direct Download:** [**Download `Decipline_v1.1_win64.zip` (95.4 MiB)**](https://github.com/24125943d-rgb/Decipline-v1.1/releases/download/v1.1/Decipline_v1.1_win64.zip)
+> - **GitHub Release Page:** [Releases → `v1.1`](https://github.com/24125943d-rgb/Decipline-v1.1/releases/tag/v1.1) *(also accessible from the right-hand **Releases** sidebar)*
+> - **Executable Inside Archive:** **`Decipline_v1.1_win64/Decipline.exe`** *(also includes `README_QuickStart.md`)*
+>
+> **How to Run (3 Steps):**
+> 1. Click [**Download `Decipline_v1.1_win64.zip`**](https://github.com/24125943d-rgb/Decipline-v1.1/releases/download/v1.1/Decipline_v1.1_win64.zip) and extract the archive to any local directory.
+> 2. Open the extracted `Decipline_v1.1_win64/` folder.
+> 3. Double-click **`Decipline.exe`** to launch directly into the Main Menu (`1920×1080`).
 
-| 路径 | 内容 |
+---
+
+## 1. Project Overview
+
+**DECIPLINE v1.1** is a 3D tactical-programming roguelike that fuses **pre-battle visual block programming**, **real-time 3D autonomous squad combat**, **budgeted tactical-pause intervention**, and **Home Base / Roguelike meta-progression**.
+
+Instead of relying on high-APM micromanagement or purely passive auto-battling, players:
+1. **Author combat AI visually** using a drag-and-drop Abstract Syntax Tree (AST) block editor (`BlockLab`) that transpiles directly to native GDScript.
+2. **Build and equip a 3-unit cyber-mouse squad** in a persistent Home Base (`HomeModule`), assigning distinct behavior programs (*Range Tactics*, *Contact Rush*, or *Custom Program*) to each unit.
+3. **Traverse a 12-node branching expedition** (*Rust-Code Corridor — Chapter 1*) featuring combat, elite, boss (*Core MAINFRAME*), event, shop, and rest nodes.
+4. **Intervene surgically during 3D battles** via a strictly budgeted tactical-pause queue (**3 adjustments per battle**) whenever autonomous AI encounters tricky obstacle geometry or ambush formations.
+
+---
+
+## 2. How to Play (2-Minute Quick-Start)
+
+### Step 1 — Program Your Squad (`◈ CODE`)
+From the **Main Menu** click **`◈ CODE`** (or **`🧩 Edit Block Program`** inside Home Base):
+- Switch between **3 persistent program slots** (`Slot 1: Range Tactics`, `Slot 2: Contact Rush`, `Slot 3: Custom Program`).
+- Click blocks in the left **Block Toolbox** (`IF`, `WHILE`, `Attack`, `Chase`, `Enemy.visible.*`, `Attack-range`, `Self`) and snap them into strongly typed slots.
+- Drag unwanted blocks to **`🗑 Drop Block Here to Delete`**, or load presets anytime.
+- Confirm **`Valid Program`** in the status bar and click **`Save`**.
+
+### Step 2 — Build & Assign Your Squad (`▶ START` → Home Base)
+- **`🏭 Production`**: Spend Gold and Herbs at the **Character Nest** to recruit nimble **Mouse Scouts** or upgrade facilities for **Mouse Guards** and consumables.
+- **`🐭 Roster`**: Click **`Program: Slot X`** on each unit to bind its AI script, then click **`Assign to Squad`** (up to 3 units).
+- Click **`⚔ Depart`** to enter the expedition.
+
+### Step 3 — Navigate the Corridor (Expedition Map)
+- Click any glowing branch choice button (or click the map to walk your 3D mouse avatar) across the 12-node Chapter 1 graph (`🔥 Combat / Elite`, `📜 Event`, `🛒 Shop`, `⛺ Rest`, `💀 Boss`).
+
+### Step 4 — Supervise & Pause-Adjust (3D Combat)
+- Your mice execute their compiled block programs autonomously using 3D line-of-sight vision cones and range checks.
+- Press **`P`** (or **`Space`** in controller mode) to freeze time and spend up to **3 tactical adjustments per battle**:
+  1. Select a living ally portrait (bottom-right).
+  2. Queue **`Turn 90 deg (T)`**, **`Move 2m (M)`**, **`Attack Nearest (G)`**, or **`Undo (U)`** (or hover floor → left-click to lock → **`Confirm`** in free-aim prediction mode).
+  3. Resume to watch your queued orders execute before autonomous AI seamlessly takes back control.
+
+### Controls & Shortcuts
+
+| Context | Input / Shortcut | Action |
+| --- | --- | --- |
+| **Camera** | `W` `A` `S` `D` or Mouse Drag | Pan orbit camera pivot on the arena XZ plane |
+| **Camera** | `Q` / `E` · Scroll Wheel · `R` | Orbit yaw · Zoom distance · Reset camera view |
+| **Camera** | `F` | Toggle third-person follow close-up on selected unit |
+| **Battle** | `P` or `Space` | Toggle tactical pause / resume |
+| **Battle HUD** | `T` / `M` / `G` / `U` | Queue Turn 90° / Move 2m / Attack Nearest / Undo |
+| **Free-Aim Mode** | Left Click → `Confirm` / `Cancel` | Lock 3D ground preview target and commit manual order |
+| **BlockLab** | Drag Toolbox → Slot / Trash | Assemble or delete AST code blocks |
+
+---
+
+## 3. Technical Highlights & Architecture
+
+DECIPLINE v1.1 is engineered with strict modular separation and automated verification rather than ad-hoc prototype scripts:
+
+| Metric | Count |
 | --- | --- |
-| `BlockSystem/Core/` | AST、类型与语法规则 |
-| `BlockSystem/Logic/` | 积木交互、同步与编译 |
-| `BlockSystem/Art/`、`BlockSystem/Prefabs/` | 主题、样式与积木预制体 |
-| `scripts/` | 角色、能力组件、程序接口与场景逻辑 |
-| `scenes/` | 角色预制体及实验场景 |
-| `data/` | 属性修正等数据资源 |
-| `tests/` | GDScript 自动化测试 |
-| `PROJECT_GOALS.md` | 工程目标与角色程序使用说明 |
+| **Core Source Scripts** | **100** `.gd` files (**15,443 LOC**) |
+| **Automated Test Suites** | **52** `.gd` files (**8,922 LOC**) |
+| **Latest Full Serial Regression** | **254 passed / 0 failed** (zero exit resource leaks) |
+| **Godot Scenes & Resources** | **26** `.tscn` scenes · **29** `.tres` resources |
 
-## 运行
+### Key Engineering Features
+- **Strictly Sandboxed `BlockSystem/` Submodule (24 scripts, 3,350 LOC):** Enforces five automated architectural invariants (`test_block_system_architecture.gd`)—zero reverse `res://` dependencies into the main game, pure `RefCounted` AST `Core/` with zero `Node` dependencies, theme-driven `Logic/` with zero hardcoded visual literals, script-free `Art/` `.tres` assets, and `Prefabs/` as the sole 3-layer assembly point.
+- **Native GDScript Transpilation & Probe Injection (`ASTCompiler.gd`):** Compiles visual ASTs into native in-memory GDScript rather than interpreting trees per tick, hoisting sub-expressions into temporaries (`_t0`, `_t1`, …) with deterministic structural-path `trace_block` probes and frame-yielding loop safety guards.
+- **Non-Invasive Program Execution (`CharacterDecipline` & `CharacterProgramContract`):** Validates player programs against a 7-tool whitelist (`Self`, `Enemy.visible`, `Enemy.visible.exists`, `Enemy.visible.closest`, `Attack-range`, `Attack`, `Chase`) and executes compiled bytecode inside ephemeral `RefCounted` runners—**never replacing `Character.gd`**—while locking bindings during battle.
+- **Generation-Tokenized Tactical Pause (`CharacterCombatHost` & `BattleManager`):** Uses monotonic ownership tokens (`begin_manual_control` / `end_manual_control(gen)`) so stale asynchronous AI chase coroutines can never cancel or race with fresh manual player commands, while gating active clocks and attack cooldowns during pause.
+- **Decoupled 3D Spatial Perception (`CharacterVision` & `CharacterRange`):** Combines reusable `CIRCLE` / `SECTOR` / `BOX` geometric resources with 3-height line-of-sight probes (`[0.25, 0.60, 1.02]` of unit height) against a `3×3` horizontal hurtbox grid so low cover behaves distinctly from full obstacles.
+- **Full-Loop Persistence & Non-Invasive Roguelike Hooks:** `HomeModule` provides a single facade with fault-tolerant JSON persistence; `scripts/roguelike/` ships a 12-node Chapter 1 graph, 17 relics, and 8 events hooking into component stats and 4-tier `AttributeModifier`s without modifying core character scripts.
 
-1. 使用 Godot **4.7.2** 导入仓库根目录的 `project.godot`。
-2. 等待资源导入完成。
-3. 打开下面任一场景，按 **F6** 运行当前场景：
+---
 
-| 场景 | 用途 |
+## 4. Repository Structure
+
+| Path | Description |
 | --- | --- |
-| `scenes/block_lab.tscn` | 查看与编辑测试积木程序 |
-| `scenes/vision_trial.tscn` | 视野、遮挡及范围显示实验 |
-| `scenes/stance_trial.tscn` | 立场与积木驱动的战斗实验 |
-| `scenes/character_lab.tscn` | 基础角色实验 |
+| [GitHub Release `v1.1`](https://github.com/24125943d-rgb/Decipline-v1.1/releases/tag/v1.1) | **Standalone Windows 64-bit playable build (`Decipline_v1.1_win64.zip` → `Decipline.exe`)** |
+| `BlockSystem/` | Self-contained visual AST submodule (`Core/`, `Logic/`, `Art/`, `Prefabs/`) |
+| `scripts/` | Character components, 3D vision/range, program contract, camera, and tactical UI |
+| `scripts/battle/` | `BattleManager`, `BattleRequest`, `BattleResult`, `EnemyBrain` |
+| `scripts/home/` | Home Base domain (`core/`, `definitions/`, `services/`, `state/`, `ui/`) |
+| `scripts/roguelike/` | Chapter 1 `LevelGraph`, `TreasureCatalog` (17), `EventCatalog` (8), `RunState` |
+| `scripts/E/` | `BattleEntry` runtime bridge (formations, spawning, AST binding, settlement) |
+| `scenes/` | Main menu, expedition map, Home Base, combat arenas, and standalone lab scenes |
+| `data/` | `.tres` resources for Home Base economy and temporary attribute modifiers |
+| `tests/` | 52 GDScript automated unit, integration, and lifecycle regression test suites |
 
-在 `stance_trial` 中，A/B/C 立场为 `1`，D/E/F/G 为 `-1`。只有 A/B/C 执行测试积木：A/C 追逐至实体接触，B 追逐至攻击范围；D–G 不执行积木程序。没有可见敌人时，当前测试程序退出，不自动重启。
+### Technical & Engineering Documentation
+- [`PROJECT_GOALS.md`](PROJECT_GOALS.md) — Core Decipline execution contract & programmatic invocation guide
+- [`BlockSystem/README.md`](BlockSystem/README.md) — 5 decoupling rules, staged design notes, and 12 Godot 4.7.2 engine findings
+- [`BATTLE_INTERVENTION_PLAN.md`](BATTLE_INTERVENTION_PLAN.md) — M1–M4 tactical intervention roadmap, agent handoff specs, and 254-test regression log
+- [`scripts/roguelike/README.md`](scripts/roguelike/README.md) — Roguelike slice architecture, hooks, and scope notes
 
-> `addons/ziva_agent/`、Godot 缓存及本地凭据不随仓库分发；运行游戏无需这些编辑器工具。小鼠模型约 53 MB，首次克隆与导入可能需要一些时间。
+---
 
-战斗默认不自动启动：在 `stance_trial` 点击 **Start** 后才准备并执行 A/B/C 快照；Pause/Resume 控制暂停，End 停止，Reset 结束后重载场景。完整手动干预边界验收仍见 `BATTLE_INTERVENTION_PLAN.md`。
+## 5. Running from Source (Godot 4.7.2)
 
-快捷键：Space 暂停/继续（同大按钮）；F 对 selector 当前选中角色开启第三人称跟随特写，再按 F 恢复 overview。特写使用独立运行时相机，不改变原 Camera3D 的 transform 或初始机位；目标释放后自动恢复。
+If you prefer running or inspecting the project inside the Godot Editor:
+1. Open **Godot 4.7.2** and import `project.godot` from the repository root.
+2. Wait for initial asset import to finish (the 3D mouse model `小鼠3d模型.glb` is ~53 MB).
+3. Press **`F5`** to launch the full game from `scenes/app/MainMenu.tscn`.
 
-### Prediction cleanup verification
-- Pointer candidate → left-click lock → Confirm; entering setting mode cancels camera drag and guards camera mouse input. GUI panel hover preserves the candidate.
-- Verbose exit diagnosis identified character_range.gd self-type copy metadata retention; copy now returns Resource, with duplicate semantics unchanged. Prediction UI: 3 passed, backend pose: 6 passed, no exit resource errors.
-- Full serial suite: 252 passed / 2 failed (freed selected actor in renderer; lifecycle invalidation mode 2). Renderer now checks instance validity before casting; full suite has not been rerun after that guard. Remaining boundary additions and lifecycle failure are not declared complete.
+You can also open any standalone module test scene and press **`F6`**:
+
+| Scene | Purpose |
+| --- | --- |
+| `scenes/app/MainMenu.tscn` | Full game entry (Main Menu → Home Base → Expedition → 3D Combat) |
+| `scenes/block_lab.tscn` | Standalone 2D visual AST block editor & ProgramLibrary slots |
+| `scenes/stance_trial.tscn` | 3D tactical-pause combat & AI program arena |
+| `scenes/vision_trial.tscn` | 3D FOV cone, occlusion probes, and range geometry lab |
+| `scenes/home/home.tscn` | Standalone Home Base production, roster, and JSON save scene |
+| `scenes/character_lab.tscn` | Base character & attribute component sandbox |
+
+> Note: Editor-only tooling (`addons/ziva_agent/`), `.godot/` caches, and local credentials are excluded via `.gitignore` and are not required to play or run the project.
+
+---
+
+## 6. Development Team (COMP4122)
+
+| Member | Student ID | Primary Module |
+| --- | --- | --- |
+| **Kwok Chi Hei** | `23089109d` | Module A — Combat, Character, Vision & Tactical Intervention |
+| **RUAN Zhihan** | `24125943d` | Module B — `BlockSystem` Submodule, AST Compiler & BlockLab |
+| **Shao Ziyu** | `24108098d` | Module C — Home Base Economy, Roster & Save Persistence |
+| **Yue Nuting** | `24113439d` | Module D — Roguelike Map Graph, Treasures, Events & RunState |
+| **TIN WING YAN KITTY** | `24074479d` | Module E — App Loop, `BattleEntry` Integration & UI/UX Polish |
+| **LIU Yiyang** | `25099143d` | Project Development & Collaboration |
